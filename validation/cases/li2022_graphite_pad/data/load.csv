@@ -1,0 +1,18 @@
+# Load of the undamaged 47 mm graphite pad against clearance, supply 4 bar.
+# Source: Li, Wang, Feng, Tribology International 175 (2022) 107791, Fig. 16(a),
+# p. 14 (experimental series). Read off the plot (marker centres found by image
+# analysis of a 600 dpi render; axes calibrated on the tick marks); reading
+# uncertainty about +-2 N. The clearances are the nominal plotted values. The
+# figure shows error bars of roughly +-25 N at 5 um falling to +-8 N at 25 um.
+h_um,load_n
+5,383.1
+7,322.1
+9,284.9
+11,256.0
+13,207.1
+15,159.5
+17,127.4
+19,113.8
+21,79.8
+23,56.1
+25,38.9

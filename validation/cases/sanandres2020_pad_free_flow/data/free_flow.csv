@@ -1,0 +1,20 @@
+# Free-discharge air flow through each of the four pads, one pad at a time.
+# Source: San Andres and Bolen, TRC-B&C-03-2020, Table A-2, p. 90;
+# the same table is in Bolen, MSc thesis 2020, Table A-2.
+# Tabulated values, not read off a plot.
+# ps_bara: supply pressure, bar absolute, stated uncertainty +-0.14 bar.
+# q_slpm: flow in the source's SLPM(1), litres per minute referred to 21.1 degC and
+# 101.3 kPa (footnote 20, p. 88), stated uncertainty +-0.5.
+pad,ps_bara,q_slpm
+1,3.7,5.4
+2,3.7,4.6
+3,3.7,5.0
+4,3.7,5.1
+1,5.1,9.1
+2,5.1,9.7
+3,5.1,9.5
+4,5.1,10.5
+1,6.4,14.1
+2,6.4,14.2
+3,6.4,14.2
+4,6.4,14.1

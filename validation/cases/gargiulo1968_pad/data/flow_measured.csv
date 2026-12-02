@@ -1,0 +1,24 @@
+# Measured dimensionless flow of the same pad (see load_measured.csv).
+# Source: Gargiulo and Gilmour (1968), Fig. 10, p. 815, points marked
+# "experimental". The authors computed these "as the ratio of the actual flow to the
+# maximum flow through a pad of 100 percent supply area" (p. 816).
+# Read off the plot in the same way; uncertainty about 3 % in the bearing number
+# and 0.005 in the flow.
+# Dimensionless as published: flow = 2 G mu R T H / (pi Ro^2 kz (Ps^2 - Pa^2)).
+bearing_number,flow
+0.232,0.828
+0.317,0.809
+0.402,0.807
+0.815,0.705
+1.47,0.637
+2.32,0.551
+3.87,0.472
+4.81,0.444
+6.75,0.393
+14.1,0.297
+23.5,0.213
+50.3,0.150
+67.6,0.105
+209.1,0.071
+263.9,0.053
+554.8,0.047

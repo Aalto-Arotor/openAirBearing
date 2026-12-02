@@ -1,0 +1,31 @@
+# Static load against displacement of the floating bearing on a non-rotating
+# shaft (the 0 krpm series), supply 3.7 bar, clearance 31 um according to the
+# legend and the text.
+# Source: Li, Wang, Zhao, Zhang, Feng, Hou, Lubrication Science 33 (2021) 60-78,
+# Fig. 12(A), p. 70. Read off the plot (centres of the black symbols that stand
+# clear of the other series, by image analysis of a 600 dpi render; axes
+# calibrated on the tick marks). Reading uncertainty about +-0.1 um and +-0.2 N.
+# The series is a closed loading loop about 0.5 N wide; where its two branches
+# are not resolved the symbol read is their mean. Symbols between -4 and +1 um
+# and beyond +-9.5 um are hidden by the other series.
+# Fig. 13(B), p. 71, gives for the same condition 10.3 +- 0.3 um at 15 N (bar chart).
+displacement_um,load_n
+-5.28,-6.80
+-4.91,-6.20
+-4.55,-5.62
+-4.23,-5.11
+1.14,2.14
+1.70,2.95
+2.43,3.97
+2.97,4.57
+3.49,5.38
+4.33,6.53
+4.81,7.10
+5.36,7.91
+5.92,8.66
+6.39,9.32
+6.82,9.89
+7.43,10.77
+8.09,11.67
+8.69,12.57
+9.27,13.44

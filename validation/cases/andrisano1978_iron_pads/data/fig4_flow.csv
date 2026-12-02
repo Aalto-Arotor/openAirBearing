@@ -1,0 +1,21 @@
+# Andrisano and Maggiore, Tribology International 11 (1978) 285-288, Fig. 4, p. 287: dimensionless mass flow Q* = Q/Q(h -> infinity)
+# (left-hand axis) against the bearing number Lambda_a = 12 Rb^2 psi / (t (hm + Ra)^3), supply 0.5 MPa absolute, bearings A (filled
+# down-triangles) and C (filled diamonds); bearing B is the same measurement as Fig. 3 (bearing_b_flow.csv).
+# Only the filled (Lambda_a) flow markers that stand clear of the others were read: the filled markers of a 300 dpi rendering of the
+# scanned page were found as solid blobs after an erosion, each one's shape checked on a zoomed tile, and the load markers and the
+# merged clusters near Q* = 1 and Lambda = 2 to 5 left out. x by the frame at 0.1 and 100 (logarithmic); Q* by the 1.0 and 0.5 ticks of
+# the left axis and the bottom frame (0), piecewise linear. Estimated reading error about 0.01 in log10(Lambda) and 0.01 in Q*.
+# bearing: 1 for A, 3 for C.
+bearing,lambda_a,q_star
+1,0.406,0.951
+1,0.784,0.966
+1,1.531,0.934
+1,2.573,0.899
+3,0.953,0.939
+3,1.602,0.877
+3,5.692,0.688
+3,10.414,0.621
+3,16.877,0.570
+3,22.587,0.528
+3,30.453,0.503
+3,44.089,0.467

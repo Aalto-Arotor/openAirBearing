@@ -1,0 +1,17 @@
+# Schenk et al., Precision Engineering 32 (2008) 319-328, doi:10.1016/j.precisioneng.2008.01.001.
+# Fig. 5c, p. 324: porous pad at high vacuum (open triangles). Gap in
+# um, gas load in normal litres per minute.
+# Digitised from the raster image of the figure: centres of the open
+# markers from the dark hole each encloses, scaled by the frame and the
+# ticks; reading error about 0.02 um and 0.003 l_N/min. The error bars were not read.
+h_um,flow_ln_per_min
+2.661,0.1126
+3.131,0.1419
+3.616,0.1636
+4.096,0.1867
+4.573,0.2086
+5.044,0.232
+5.528,0.2536
+6.012,0.2731
+6.497,0.2897
+6.973,0.3033

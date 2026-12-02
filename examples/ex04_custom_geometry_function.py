@@ -1,112 +1,69 @@
+"""Rectangular pad with a measured-like surface: crown plus ripple
+===============================================================
+
+Any function of the film coordinates can be added to the gap. Here a flat
+pad is compared with one whose face has a 0.5 µm crown and a 0.4 µm ripple
+of 20 mm wavelength; the film thickness is the smallest gap in both cases.
+"""
+
 import matplotlib.pyplot as plt
 import numpy as np
 
-import openairbearing as ab
+from openairbearing import core
+from openairbearing.plots import COLOURS
+
+# the series of every plot in blue, red, black and grey, in that order
+plt.rcParams["axes.prop_cycle"] = plt.cycler(color=COLOURS)
+
+LX, LY = 40e-3, 80e-3
+PS = 0.41e6 + 101325.0
+POROUS = core.Porous(kappa=1e-15, hp=4.5e-3)
 
 
-def custom_geom_2d(*, bearing, x, y):
-    xa = bearing.xa
-    ya = bearing.ya
-    crown = 0.5e-6 * ((x / (0.5 * xa)) ** 2 + (y / (0.5 * ya)) ** 2)
-    wavelength = 20e-3  # 5 mm
+def _raw(x):
+    crown = 0.5e-6 * ((x[0] / (0.5 * LX)) ** 2 + (x[1] / (0.5 * LY)) ** 2)
     ripple = (
-        0.4e-6 * np.sin(2 * np.pi * x / wavelength) * np.cos(2 * np.pi * y / wavelength)
+        0.4e-6 * np.sin(2 * np.pi * x[0] / 20e-3) * np.cos(2 * np.pi * x[1] / 20e-3)
     )
-    raw = crown + ripple
-    return raw - np.min(raw)
+    return crown + ripple
 
 
-def solve_default_case():
-    bearing = ab.RectangularBearing(nx=28, ny=20, nh=22, error_type="none", error=0)
-    result = ab.solve_bearing_fem_2d(bearing)
-    result.name = "numeric 2d (flat geometry)"
-    return bearing, result
+_GRID = np.meshgrid(
+    np.linspace(-LX / 2, LX / 2, 201), np.linspace(-LY / 2, LY / 2, 401)
+)
+_LOWEST = _raw(np.array(_GRID)).min()
 
 
-def solve_custom_case():
-    bearing = ab.RectangularBearing(
-        nx=28, ny=20, nh=22, error_type="none", error=0, geom_func_2d=custom_geom_2d
+def surface(x):
+    """Deviation of the face from flat, shifted so its lowest point is zero."""
+    return _raw(x) - _LOWEST
+
+
+def main(n_gaps=20):
+    gaps = np.linspace(2e-6, 12e-6, n_gaps)
+    flat = core.rectangular_pad(LX, LY, porous=POROUS, ps=PS)
+    shaped = core.rectangular_pad(LX, LY, porous=POROUS, ps=PS, shape=surface)
+
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.5))
+    image = axes[0].pcolormesh(
+        _GRID[0] * 1e3, _GRID[1] * 1e3, surface(np.array(_GRID)) * 1e6, cmap="jet"
     )
-    result = ab.solve_bearing_fem_2d(bearing)
-    result.name = "numeric 2d (custom geometry)"
-    return bearing, result
-
-
-def plot_bearing_shapes_subplots(cases):
-    def _plot_xy(case, *, ax):
-        bearing, _ = case
-        ab.plot_xy_shape(bearing, ax=ax)
-
-    def _plot_xz(case, *, ax):
-        bearing, _ = case
-        ab.plot_xz_shape(bearing, ax=ax)
-
-    def _plot_geom(case, *, ax):
-        bearing, _ = case
-        ab.plot_geometry_error(bearing, ax=ax)
-
-    def title(case):
-        return case[1].name
-
-    n_cols = len(cases)
-    figs = []
-    fig, _ = ab.plot_subplots(cases, _plot_xy, n_cols=n_cols, title_getter=title)
-    figs.append(fig)
-    fig, _ = ab.plot_subplots(cases, _plot_xz, n_cols=n_cols, title_getter=title)
-    figs.append(fig)
-    fig, _ = ab.plot_subplots(
-        cases,
-        _plot_geom,
-        n_cols=n_cols,
-        title_getter=title,
-        figsize_per_subplot=(5.0, 4.5),
-    )
-    figs.append(fig)
-    return figs
-
-
-def custom_geometry_example():
-    default_bearing, default_result = solve_default_case()
-    custom_bearing, custom_result = solve_custom_case()
-
-    results = [default_result, custom_result]
-    ab.assign_result_styles(results)
-
-    figures = []
-
-    fig_grid, axes = plt.subplots(2, 2, figsize=(10, 8))
-    ab.plot_load_capacity(default_bearing, results, ax=axes[0, 0])
-    ab.plot_stiffness(default_bearing, results, ax=axes[0, 1], legend=False)
-    ab.plot_supply_flow_rate(default_bearing, results, ax=axes[1, 0], legend=False)
-    ab.plot_ambient_flow_rate(default_bearing, results, ax=axes[1, 1], legend=False)
-    fig_grid.tight_layout()
-    figures.append(fig_grid)
-
-    fig_panel2 = plt.figure(figsize=(12, 9))
-    ax11 = fig_panel2.add_subplot(2, 2, 1)
-    ax12 = fig_panel2.add_subplot(2, 2, 2)
-    ax21 = fig_panel2.add_subplot(2, 2, 3)
-    ax22 = fig_panel2.add_subplot(2, 2, 4)
-
-    ab.plot_geometry_error(default_bearing, title="Default geometry", ax=ax11)
-    ab.plot_geometry_error(custom_bearing, title="Custom geometry", ax=ax12)
-    ab.plot_pressure_2d(
-        default_bearing,
-        [default_result],
-        title="Default pressure contour",
-        ax=ax21,
-    )
-    ab.plot_pressure_2d(
-        custom_bearing,
-        [custom_result],
-        title="Custom pressure contour",
-        ax=ax22,
-    )
-    fig_panel2.tight_layout()
-    figures.append(fig_panel2)
-
+    fig.colorbar(image, ax=axes[0], label="Surface deviation [µm]")
+    axes[0].set_aspect("equal")
+    axes[0].set_xlabel("x [mm]")
+    axes[0].set_ylabel("y [mm]")
+    for name, film in (("flat", flat), ("crown and ripple", shaped)):
+        states = [core.solve_static(film, [h, 0.0, 0.0]) for h in gaps]
+        axes[1].plot(gaps * 1e6, [s.force("h") for s in states], label=name)
+        axes[2].plot(gaps * 1e6, [s.flow_normal * 6e4 for s in states], label=name)
+    axes[1].set_ylabel("Load [N]")
+    axes[2].set_ylabel("Supply flow [L/min]")
+    for ax in axes[1:]:
+        ax.set_xlabel("Smallest film thickness [µm]")
+    axes[1].legend()
+    fig.tight_layout()
     plt.show()
 
 
 if __name__ == "__main__":
-    custom_geometry_example()
+    main()

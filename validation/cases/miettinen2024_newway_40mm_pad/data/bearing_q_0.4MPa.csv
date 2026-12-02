@@ -1,0 +1,20 @@
+# New Way 40 mm flat round porous pad: supply flow against film thickness,
+# supply 0.4 MPa gauge.
+# Source: M. Miettinen, V. Vainio, R. Theska, R. Viitala, On the static
+# performance of aerostatic elements, Precision Engineering 89 (2024) 1-10,
+# doi:10.1016/j.precisioneng.2024.05.017, Fig. 5. The authors' measured
+# data, not digitised.
+# h_um: film thickness in um; qa_lpm: flow in L/min, taken as free air at
+# ambient pressure.
+h_um,qa_lpm
+11.987,1.312
+9.883,1.235
+8.355,1.148
+7.180,1.056
+6.206,0.955
+5.343,0.849
+4.559,0.735
+3.804,0.616
+3.044,0.492
+2.229,0.361
+1.432,0.241

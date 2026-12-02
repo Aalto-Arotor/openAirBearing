@@ -1,0 +1,18 @@
+# Luong et al., Tribology International 37 (2004) 825-832, Fig. 11(a), p. 830: experimental data (open circles), ps - pa = 0.55 MPa.
+# Columns: film thickness h in um; load capacity W in N.
+# Read off the plot: marker centres detected in a 10x rendering of the vector figure, axes calibrated on the grid lines.
+# Estimated reading uncertainty: about +-0.05 um in gap and +-3 N in load.
+h_um,load_n
+1.70,652.3
+2.30,606.2
+3.21,552.3
+3.90,501.3
+4.70,450.0
+5.60,400.5
+6.30,351.3
+7.30,300.8
+8.31,251.0
+9.71,199.7
+11.40,149.0
+14.01,100.3
+19.42,48.3

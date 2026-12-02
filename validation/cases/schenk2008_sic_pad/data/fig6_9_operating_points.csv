@@ -1,0 +1,12 @@
+# Schenk et al., Precision Engineering 32 (2008) 319-328, doi:10.1016/j.precisioneng.2008.01.001.
+# Figs. 6 to 9, p. 325: porous pad (open circles) at its operating point,
+# high vacuum, over supply pressure above the environment: load, stiffness,
+# gap and gas load.
+# Digitised from the raster image of the figure: centres of the open
+# markers from the dark hole each encloses, scaled by the frame and the
+# ticks; reading error about 0.01 bar, 1 N, 0.2 N/um, 0.005 um, 0.003 l_N/min. The error bars were not read.
+ps_bar,load_n,stiffness_n_per_um,h_um,flow_ln_per_min
+2,144.66,18.62,5,0.1081
+3,218.02,28.2,5,0.2303
+4,285.14,36.85,5,0.3955
+5,360.89,44.57,5,0.6118

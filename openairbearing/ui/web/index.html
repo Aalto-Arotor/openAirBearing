@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Air Bearing</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="plotly.min.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1><img src="logo.png" alt="" width="30" height="30">Open Air Bearing workbench</h1>
+    <span id="version"></span>
+  </header>
+  <main>
+    <aside id="bearings" aria-label="Bearings">
+      <div class="panel-head">
+        <h2>Bearings</h2>
+        <span class="spacer"></span>
+        <button id="open" title="Open bearing or study files saved from this workbench">Open file</button>
+        <input id="open-input" type="file" accept=".json,application/json" multiple hidden>
+        <button id="add" title="Add a copy of the open bearing to compare against">Add bearing</button>
+      </div>
+      <div id="cards"></div>
+    </aside>
+    <section id="work">
+      <div class="toolbar">
+        <div id="sweeps"></div>
+        <div class="toolrow">
+          <label class="check"><input type="checkbox" id="stiffness"> Also compute stiffness</label>
+          <span class="spacer"></span>
+          <button id="run" class="primary">Run study</button>
+          <button id="cancel" hidden>Cancel</button>
+          <button id="save-study" title="Download every bearing and the sweep setup as one file">Save study</button>
+          <button id="link" title="Copy a link that reopens this study">Copy link</button>
+          <button id="export-json" disabled title="Download the full result document">Download JSON</button>
+          <button id="export-csv" disabled title="Download the curves as a table">Download CSV</button>
+        </div>
+        <div id="progress" hidden><div class="bar"><i></i></div><span></span></div>
+        <p id="message" role="status" hidden></p>
+      </div>
+      <div id="field" hidden>
+        <div class="field-head">
+          <h2 id="field-title"></h2>
+          <span class="spacer"></span>
+          <button id="field-close" class="quiet">Close</button>
+        </div>
+        <p id="field-facts"></p>
+        <div id="field-plot"></div>
+      </div>
+      <div id="outputs" class="chips" hidden></div>
+      <div id="result"><p class="empty">Choose what to sweep and run the study. Curves for every bearing in the list appear here, one colour per bearing. Click a point on a curve to see its pressure field.</p></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p>Open Air Bearing is open-source software for the analysis of externally pressurised gas bearings, developed at the Arotor Lab, Aalto University.</p>
+    <p><a href="https://github.com/Aalto-Arotor/openAirBearing" rel="noopener">Source code and documentation</a> <a href="mailto:mikael.miettinen@aalto.fi">Contact: mikael.miettinen@aalto.fi</a></p>
+  </footer>
+</body>
+</html>

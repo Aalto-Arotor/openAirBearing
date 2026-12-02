@@ -1,0 +1,35 @@
+# Kwan, PhD thesis, Cranfield University, 1996, Fig. 11.3, p. 189: two-layered pad, 4 bar gauge supply (filled diamonds).
+# Columns: measured bearing gap in um (as in Figs. 10.12 and 10.14, no correction added); load over W0 = pi rp^2 (supply - ambient).
+# Digitised from the scanned page (3200 px wide): centres of the markers found by morphological opening (open markers: holes filled first), the frame (x 0 to 30 um, y 0 to 0.8) as the axis limits; each centre overlaid on the scan and checked.
+# Legend markers removed. Estimated reading error about 0.1 um in gap and 0.005 in load ratio.
+gap_um,load_ratio
+0.43,0.757
+0.69,0.729
+1.07,0.688
+1.47,0.649
+2.04,0.598
+2.51,0.557
+2.77,0.527
+3.28,0.483
+3.94,0.438
+4.45,0.399
+4.97,0.356
+5.57,0.319
+6.34,0.280
+7.05,0.248
+8.04,0.207
+9.00,0.175
+9.99,0.147
+11.01,0.123
+11.97,0.104
+12.97,0.085
+13.95,0.071
+15.00,0.060
+15.97,0.049
+16.93,0.043
+17.86,0.034
+19.90,0.027
+21.86,0.025
+23.98,0.021
+25.79,0.024
+27.55,0.020

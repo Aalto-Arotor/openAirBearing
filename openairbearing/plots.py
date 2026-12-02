@@ -1,1002 +1,448 @@
-"""Plotting utilities for bearing analysis and visualization.
+"""Matplotlib plots of solver results, in the units people read.
 
-This module provides functions for plotting bearing performance metrics (load capacity,
-stiffness, flow rates), pressure distributions (1D and 2D), geometric shapes, and
-comprehensive result summaries. Functions support both analytical
-and FEM-based solutions.
+    import matplotlib.pyplot as plt
+    from openairbearing import core, plots
+
+    film = core.circular_pad(18.5e-3, porous=core.Porous(), ps=0.5e6)
+    state = core.solve_static(film, [5e-6, 1e-4, 0.0])
+    plots.plot_field(state, gauge=True)       # map of the pressure
+    plots.plot_profile(state, gauge=True)     # the same along a line
+    plt.show()
+
+Every function draws into the axes it is given (a new figure otherwise) and
+returns them, so the figure stays ordinary matplotlib: lay it out, add
+curves and annotate as usual. Keywords that a function does not name go to
+the matplotlib call that draws the data.
+
+plot_field and plot_profile take a solved state (``core.solve_static``) or
+a field document (``study.field``); plot_geometry takes a film;
+plot_output takes a study result (``study.run``), fresh or loaded from JSON,
+and draws it in display units or, with ``normalise``, in a named
+dimensionless scheme of ``openairbearing.normalise``.
+
+Inputs are in SI units. What is drawn is in the display units of
+``openairbearing.display``, which also converts curves drawn by hand:
+pressure in MPa, film thickness in µm, the film coordinates in mm and
+degrees, stiffness in N/µm and flow in L/min of free gas.
 """
 
-import matplotlib.pyplot as plt
-import matplotlib.tri as mtri
+from __future__ import annotations
+
 import numpy as np
-from matplotlib.figure import Figure
-from matplotlib.lines import Line2D
-from matplotlib.ticker import FuncFormatter
-from skfem.visuals.matplotlib import plot as skfem_plot
 
-AUTO_COLORS = [
-    "blue",
-    "red",
-    "black",
-    "magenta",
-    "gray",
-    "purple",
-    "green",
-    "yellow",
-    "cyan",
-    "orange",
+from . import display
+from .core.meshes import element_edges, reference_corners, triangles
+
+__all__ = [
+    "COLOURS",
+    "plot_field",
+    "plot_geometry",
+    "plot_output",
+    "plot_profile",
 ]
 
-AUTO_LINESTYLES = [
-    "solid",
-]
-
-AUTO_MARKERS = [
-    "none",
-]
-
-AUTO_HIGHLIGHT_MARKERS = [
-    "o",
-]
+_FIELDS = {"p": ("Pressure", "Pa"), "h": ("Film thickness", "m")}
+# colours of the prescribed edges in plot_geometry, strong against the grey mesh
+_EDGES = ("blue", "red", "green", "darkviolet", "darkorange", "black")
 
 
-def _validate_style_cycle(values, *, name):
-    """Validate style cycle values and return as a list."""
-    if values is None:
-        raise ValueError(f"{name} cannot be None")
-    values = list(values)
-    if len(values) == 0:
-        raise ValueError(f"{name} must contain at least one item")
-    return values
+# the colours of the series of a plot, in this order
+COLOURS = ("blue", "red", "black", "grey")
 
 
-def _apply_title(ax, title):
-    """Apply title, allowing None to disable it."""
-    if title is None:
-        ax.set_title("")
-    else:
-        ax.set_title(title)
+def _new_axes():
+    """The axes of a new figure, its series in ``COLOURS``."""
+    import matplotlib.pyplot as plt
+
+    ax = plt.subplots()[1]
+    ax.set_prop_cycle(color=COLOURS)
+    return ax
 
 
-def _style_legend(legend):
-    """Apply consistent legend frame styling."""
-    if legend is None:
-        return
-    frame = legend.get_frame()
-    frame.set_facecolor("white")
-    frame.set_edgecolor("black")
+def _field(source, what: str, gauge: bool):
+    """A field as drawing data, in display units.
 
-
-def _apply_mm_axis_format(ax):
-    """Format x/y axes in millimeters when mesh coordinates are in meters."""
-    ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value * 1e3:g}"))
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value * 1e3:g}"))
-
-
-def _as_list(results):
-    """Convert a single result or list of results into a list.
-
-    Args:
-        results: A Result object or list of Result objects.
-
-    Returns:
-        list: Results as a list for uniform processing.
+    Returns (grid, values, coords, label): a matplotlib Triangulation, the
+    values at its points, the (name, SI unit) of the two coordinates and the
+    label of the values.
     """
-    return [results] if not isinstance(results, list) else results
+    from matplotlib.tri import Triangulation
 
-
-def assign_result_styles(
-    results, *, colors=AUTO_COLORS, styles=AUTO_LINESTYLES, markers=AUTO_MARKERS
-):
-    """Assign consistent colors and styles to each result in a sequence.
-
-    Result attributes already set (``color``, ``linestyle``, ``marker``) are left
-    untouched to preserve manual overrides. Call this once after collecting all
-    results and before any plotting. Assigned styles persist on Result objects.
-
-    Args:
-        results: A Result object or list of Result objects.
-        colors: List of color names to assign cyclically. Defaults to AUTO_COLORS.
-        styles: List of line styles to assign cyclically. Defaults to AUTO_LINESTYLES.
-        markers: List of marker styles to assign cyclically. Defaults to AUTO_MARKERS.
-
-    Returns:
-        list: Results list with assigned color/style/marker fields.
-    """
-    results = _as_list(results)
-    colors = _validate_style_cycle(colors, name="colors")
-    styles = _validate_style_cycle(styles, name="styles")
-    markers = _validate_style_cycle(markers, name="markers")
-
-    color_idx = 0
-    style_idx = 0
-    marker_idx = 0
-    for result in results:
-        if getattr(result, "color", None) is None:
-            result.color = colors[color_idx % len(colors)]
-            color_idx += 1
-        if getattr(result, "linestyle", None) is None:
-            result.linestyle = styles[style_idx % len(styles)]
-            style_idx += 1
-        if getattr(result, "marker", None) is None:
-            result.marker = markers[marker_idx % len(markers)]
-            marker_idx += 1
-    return results
-
-
-def _solver_color(result, *, index=None):
-    """Return a color for the result with fallback priority.
-
-    Color priority:
-    1. ``result.color`` – set manually or by assign_result_styles().
-    2. ``AUTO_COLORS[index]`` – per-plot fallback when no color is stored.
-    3. 'gray' – final fallback.
-
-    Args:
-        result: Result object.
-        index: Optional index for AUTO_COLORS fallback.
-
-    Returns:
-        str: Color name for plotting.
-    """
-    color = getattr(result, "color", None)
-    if color is not None:
-        return color
-    if index is not None:
-        return AUTO_COLORS[index % len(AUTO_COLORS)]
-    return "gray"
-
-
-def _solver_linestyle(result, *, index=None):
-    """Return a linestyle for the result with fallback priority."""
-    linestyle = getattr(result, "linestyle", None)
-    if linestyle is not None:
-        return linestyle
-    if index is not None:
-        return AUTO_LINESTYLES[index % len(AUTO_LINESTYLES)]
-    return "solid"
-
-
-def _solver_marker(result, *, index=None):
-    """Return a marker for the result with fallback priority."""
-    marker = getattr(result, "marker", None)
-    if marker is not None:
-        return marker
-    if index is not None:
-        return AUTO_MARKERS[index % len(AUTO_MARKERS)]
-    return "o"
-
-
-def _solver_highlight_marker(result, *, index=None):
-    """Return a highlight marker for max-k points with fallback priority."""
-    highlight_marker = getattr(result, "highlight_marker", None)
-    if highlight_marker is not None:
-        return highlight_marker
-    if index is not None:
-        return AUTO_HIGHLIGHT_MARKERS[index % len(AUTO_HIGHLIGHT_MARKERS)]
-    return "o"
-
-
-def _metric_magnitude_2d(array):
-    """Compute magnitude of 2D vector array (e.g., moment or shear force).
-
-    Args:
-        array: 2D array where columns 0 and 1 are vector components.
-
-    Returns:
-        np.ndarray or None: Magnitude of vectors, or None if input is invalid.
-    """
-    arr = np.asarray(array)
-    if arr.ndim == 2 and arr.shape[1] >= 2:
-        return np.sqrt(arr[:, 0] ** 2 + arr[:, 1] ** 2)
-    return None
-
-
-def _ensure_axes(ax=None, *, projection=None, figsize=None):
-    """Ensure axes are available, creating figure if needed.
-
-    Args:
-        ax: Existing matplotlib axes or None to create new.
-        projection: Projection type ('3d' or None).
-        figsize: Figure size tuple (width, height) in inches.
-
-    Returns:
-        tuple: (figure, axes, was_created) where was_created
-            indicates if new axes were created.
-    """
-    if ax is not None:
-        return ax.figure, ax, False
-
-    if projection == "3d":
-        fig = plt.figure(figsize=figsize)
-        ax = fig.add_subplot(111, projection="3d")
-        return fig, ax, True
-
-    fig, ax = plt.subplots(figsize=figsize)
-    return fig, ax, True
-
-
-def _resolve_pressure_index(result, n_fields, pressure_index=None):
-    """Resolve pressure index with max-stiffness default and bounds checks.
-
-    Args:
-        result: Result object with optional ``k`` array.
-        n_fields: Number of available pressure fields.
-        pressure_index: Optional explicit pressure index. Supports negative indexing.
-
-    Returns:
-        int: Valid pressure index.
-
-    Raises:
-        IndexError: If the resolved index is out of range.
-    """
-    if n_fields <= 0:
-        raise IndexError("No pressure fields available")
-
-    if pressure_index is None:
-        k_values = np.asarray(getattr(result, "k", []))
-        idx = int(np.argmax(k_values)) if k_values.size > 0 else 0
-    else:
-        idx = int(pressure_index)
-
-    if idx < 0:
-        idx += n_fields
-    if idx < 0 or idx >= n_fields:
-        raise IndexError(
-            f"pressure_index {pressure_index} out of range for {n_fields} fields"
-        )
-    return idx
-
-
-def _select_pressure_field(result, *, pressure_index=None):
-    """Select pressure field from a result.
-
-    Args:
-        result: Result object with p_2d and optional k attributes.
-        pressure_index: Optional pressure field index. Defaults to max stiffness index.
-
-    Returns:
-        np.ndarray or None: Selected pressure field, or None if unavailable.
-    """
-    if getattr(result, "p_2d", None) is None:
-        return None
-    idx = _resolve_pressure_index(
-        result, len(result.p_2d), pressure_index=pressure_index
+    if what not in _FIELDS:
+        raise ValueError('what must be "p" or "h"')
+    if isinstance(source, dict):  # field document
+        coords = [(source[key]["name"], source[key]["unit"]) for key in ("x", "y")]
+        x = np.array([source["x"]["values"], source["y"]["values"]], dtype=float)
+        t = np.column_stack([source["i"], source["j"], source["k"]])
+        values = np.array(source[what]["values"], dtype=float)
+        pa = source["pa"]
+    else:  # solved state
+        film = source.film
+        coords = list(film.coords)
+        x, t, p = triangles(film.basis, source.p)
+        t = t.T
+        values = p if what == "p" else film.gap(x, source.q) * np.ones(x.shape[1])
+        pa = film.pa
+    name, unit = _FIELDS[what]
+    if what == "p" and gauge:
+        name, values = "Gauge pressure", values - pa
+    grid = Triangulation(
+        *(
+            display.shown(v, u, coordinate=True)
+            for v, (_, u) in zip(x, coords, strict=True)
+        ),
+        t,
     )
-    return result.p_2d[idx]
+    return grid, display.shown(values, unit), coords, display.label(name, unit)
 
 
-def _plot_metric(
-    bearing, results, values_getter, *, ylabel, title, legend=True, ax=None
-):
-    """Plot a metric (load, stiffness, flow, etc.) vs film thickness.
-
-    Args:
-        bearing: Bearing object.
-        results: Result object or list of Result objects.
-        values_getter: Callable that extracts metric values
-            from a Result (e.g., lambda r: r.k).
-        ylabel: Label for y-axis.
-        title: Plot title. Use None to disable the title.
-        legend: Whether to show legend. Defaults to True.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing the plot.
-    """
-    results = _as_list(results)
-    fig, ax, created_new = _ensure_axes(ax=ax)
-    xh = bearing.ha * 1e6
-
-    for idx, result in enumerate(results):
-        y = values_getter(result)
-        if y is None:
-            continue
-        y = np.asarray(y)
-        if y.ndim != 1 or len(y) != len(xh):
-            continue
-        color = _solver_color(result, index=idx)
-        linestyle = _solver_linestyle(result, index=idx)
-        marker = _solver_marker(result, index=idx)
-        highlight_marker = _solver_highlight_marker(result, index=idx)
-        idx_k_max = int(np.argmax(result.k))
-        ax.plot(
-            xh, y, color=color, linestyle=linestyle, marker=marker, label=result.name
-        )
-        ax.scatter(
-            [xh[idx_k_max]], [y[idx_k_max]], color=color, marker=highlight_marker, s=25
-        )
-
-    ax.set_xlabel("h (μm)")
-    ax.set_ylabel(ylabel)
-    _apply_title(ax, title)
-    if legend:
-        _style_legend(ax.legend())
-    ax.grid(False)
-    if created_new:
-        fig.tight_layout()
-    return fig
-
-
-def plot_load_capacity(
-    bearing, results, *, legend=True, title="Load capacity", ax=None
-):
-    """Plot load capacity vs film thickness.
-
-    Args:
-        bearing: Bearing object.
-        results: Result object or list of Result objects.
-        legend: Whether to show legend. Defaults to True.
-        title: Plot title. Use None to disable the title.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing the plot.
-    """
-    return _plot_metric(
-        bearing,
-        results,
-        lambda r: getattr(r, "w", None),
-        ylabel="w (N)",
-        title=title,
-        legend=legend,
-        ax=ax,
-    )
-
-
-def plot_stiffness(bearing, results, *, legend=True, title="Static stiffness", ax=None):
-    """Plot static stiffness vs film thickness.
-
-    Args:
-        bearing: Bearing object.
-        results: Result object or list of Result objects.
-        legend: Whether to show legend. Defaults to True.
-        title: Plot title. Use None to disable the title.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing the plot.
-    """
-    return _plot_metric(
-        bearing,
-        results,
-        lambda r: getattr(r, "k", None),
-        ylabel="k (N/μm)",
-        title=title,
-        legend=legend,
-        ax=ax,
-    )
-
-
-def plot_supply_flow_rate(
-    bearing, results, *, legend=True, title="Supply flow", ax=None
-):
-    """Plot supply flow rate vs film thickness.
-
-    Args:
-        bearing: Bearing object.
-        results: Result object or list of Result objects.
-        legend: Whether to show legend. Defaults to True.
-        title: Plot title. Use None to disable the title.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing the plot.
-    """
-    return _plot_metric(
-        bearing,
-        results,
-        lambda r: getattr(r, "qs", None),
-        ylabel="q_s (L/min)",
-        title=title,
-        legend=legend,
-        ax=ax,
-    )
-
-
-def plot_chamber_flow_rate(
-    bearing, results, *, legend=True, title="Chamber flow", ax=None
-):
-    """Plot chamber flow rate vs film thickness.
-
-    Args:
-        bearing: Bearing object.
-        results: Result object or list of Result objects.
-        legend: Whether to show legend. Defaults to True.
-        title: Plot title. Use None to disable the title.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing the plot.
-    """
-    return _plot_metric(
-        bearing,
-        results,
-        lambda r: getattr(r, "qc", None),
-        ylabel="q_c (L/min)",
-        title=title,
-        legend=legend,
-        ax=ax,
-    )
-
-
-def plot_ambient_flow_rate(
-    bearing, results, *, legend=True, title="Ambient flow", ax=None
-):
-    """Plot ambient flow rate vs film thickness.
-
-    Args:
-        bearing: Bearing object.
-        results: Result object or list of Result objects.
-        legend: Whether to show legend. Defaults to True.
-        title: Plot title. Use None to disable the title.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing the plot.
-    """
-    return _plot_metric(
-        bearing,
-        results,
-        lambda r: getattr(r, "qa", None),
-        ylabel="q_a (L/min)",
-        title=title,
-        legend=legend,
-        ax=ax,
-    )
-
-
-def plot_moment(bearing, results, *, legend=True, title="Tilting moment", ax=None):
-    """Plot tilting moment magnitude vs film thickness.
-
-    Args:
-        bearing: Bearing object.
-        results: Result object or list of Result objects.
-        legend: Whether to show legend. Defaults to True.
-        title: Plot title. Use None to disable the title.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing the plot.
-    """
-    return _plot_metric(
-        bearing,
-        results,
-        lambda r: _metric_magnitude_2d(getattr(r, "moment", None)),
-        ylabel="M (N·m)",
-        title=title,
-        legend=legend,
-        ax=ax,
-    )
-
-
-def plot_shear_force(bearing, results, *, legend=True, title="Shear force", ax=None):
-    """Plot shear force magnitude vs film thickness.
-
-    Args:
-        bearing: Bearing object.
-        results: Result object or list of Result objects.
-        legend: Whether to show legend. Defaults to True.
-        title: Plot title. Use None to disable the title.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing the plot.
-    """
-    return _plot_metric(
-        bearing,
-        results,
-        lambda r: _metric_magnitude_2d(getattr(r, "shear_force", None)),
-        ylabel="F (N)",
-        title=title,
-        legend=legend,
-        ax=ax,
-    )
-
-
-def plot_pressure_1d(
-    bearing,
-    results,
-    *,
-    p_index=None,
-    pressure_index=None,
-    legend=True,
-    title="Pressure distribution",
+def plot_field(
+    source,
+    what: str = "p",
     ax=None,
+    *,
+    gauge: bool = False,
+    colorbar: bool = True,
+    **mesh,
 ):
-    """Plot 1D pressure distribution.
+    """Map of the pressure or the film thickness over the film.
 
-    Supports both grid-based (analytic, result.p) and FEM DOF-based
-    (result.p_1d) pressure data.
-
-    Args:
-        bearing: Bearing object with x coordinates.
-        results: Result object or list of Result objects with p or p_1d.
-        p_index: Optional pressure index. Defaults to max stiffness index.
-        pressure_index: Alias for ``p_index``.
-        legend: Whether to show legend. Defaults to True.
-        title: Plot title. Use None to disable the title.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing the plot.
+    source is a solved state or a field document. what is "p" (absolute
+    pressure, in MPa) or "h" (film thickness, in µm); gauge subtracts the
+    ambient pressure. The film is drawn in its own coordinates (mm,
+    degrees), seen from above, in the jet colour scale. colorbar=False
+    leaves the colour bar out, for one bar shared by several maps (the image
+    is ax.collections[-1]). Other keywords go to tripcolor. Returns the
+    axes. Raises ValueError for another what.
     """
-    results = _as_list(results)
-    fig, ax, created_new = _ensure_axes(ax=ax)
+    grid, values, coords, label = _field(source, what, gauge)
+    if ax is None:
+        ax = _new_axes()
+    image = ax.tripcolor(grid, values, **{"cmap": "jet", "shading": "gouraud", **mesh})
+    if colorbar:
+        ax.figure.colorbar(image, ax=ax, label=label)
+    (x_name, x_unit), (y_name, y_unit) = coords
+    ax.set_xlabel(display.label(x_name, x_unit, coordinate=True))
+    ax.set_ylabel(display.label(y_name, y_unit, coordinate=True))
+    if x_unit == y_unit:
+        ax.set_aspect("equal")
+    return ax
 
-    for idx, result in enumerate(results):
-        p_grid = getattr(result, "p", None)
-        p_1d = getattr(result, "p_1d", None)
 
-        if p_grid is not None:
-            x_coords = bearing.x
-            p_profiles = np.asarray(p_grid)
-        elif p_1d is not None:
-            sort_idx = np.argsort(bearing.fem_1d.basis.doflocs[0])
-            x_coords = bearing.fem_1d.basis.doflocs[0][sort_idx]
-            p_profiles = np.asarray(p_1d)[:, sort_idx].T
+def plot_profile(
+    source,
+    what: str = "p",
+    ax=None,
+    *,
+    along: str | None = None,
+    at: float | None = None,
+    gauge: bool = False,
+    n: int = 201,
+    **line,
+):
+    """Pressure or film thickness along a straight line in the film coordinates.
+
+    source and what are as in plot_field. along names the film coordinate
+    that runs along the line (the first one by default: x of a pad, the
+    axial coordinate of a journal); at is the value of the other
+    coordinate, in SI units (m or rad), by default the middle of its range,
+    which is a diameter of a round pad. The line is drawn through n equally
+    spaced points over the range of the film and is interrupted where it
+    leaves the film. Other keywords go to matplotlib's plot. Returns the
+    axes. Raises ValueError if along is not a film coordinate.
+    """
+    grid, values, coords, label = _field(source, what, gauge)
+    names = [name for name, _ in coords]
+    along = names[0] if along is None else along
+    if along not in names:
+        raise ValueError(f"along must be one of the film coordinates {names}")
+    k = names.index(along)
+    points = (grid.x, grid.y)
+    across_scale = display.unit(coords[1 - k][1], coordinate=True)["scale"]
+    if at is None:
+        across = 0.5 * (points[1 - k].min() + points[1 - k].max())
+    else:
+        across = at * across_scale
+    s = np.linspace(points[k].min(), points[k].max(), n)
+    profile = _along_line(points[k], points[1 - k], grid.triangles, values, s, across)
+    if ax is None:
+        ax = _new_axes()
+    ax.plot(s, profile, **line)
+    ax.set_xlabel(display.label(along, coords[k][1], coordinate=True))
+    ax.set_ylabel(label)
+    return ax
+
+
+def _over(value, x) -> np.ndarray:
+    """A number or a function of the film coordinates, at the points x."""
+    return np.broadcast_to(value(x) if callable(value) else value, x.shape[1:])
+
+
+# the colours of plot_geometry: porous, and porous with gas supply
+_POROUS, _SUPPLIED = "0.78", (0.55, 0.74, 0.9)
+
+
+def plot_geometry(film, ax=None, *, mesh: bool = True, legend: bool = True):
+    """The film as the solver sees it, from above: mesh, feed and edges.
+
+    Shows what a result rests on before looking at the result:
+
+    - the elements of the mesh (mesh=False leaves their edges out);
+    - what is behind each element, in one of three colours: blue where the
+      restrictor is porous and the supply acts on its back, grey where it is
+      porous without supply behind it (the rest of the back of a restrictor
+      fed over a part of it, ``Porous.feed_area``), white where nothing
+      passes into the film (zero permeability, or a sealed face). An element
+      that the edge of such an area passes through takes the colour of most
+      of it. A film on a porous body is porous and grey: the body takes its
+      supply on faces of its own;
+    - the edges where the pressure is prescribed, each in its own colour,
+      with its name and absolute pressure (MPa) in the legend. An edge
+      without a colour is a symmetry line, with no flow across it.
+
+    film is a ``core.Film``, from any geometry builder. It is drawn in its own
+    coordinates (mm, degrees), so a journal is unrolled; a face meshed in
+    radius and angle (coordinates r and theta) is drawn as the disc it is.
+    legend=False leaves the legend below the axes out. Returns the axes.
+    """
+    from matplotlib.collections import PolyCollection
+    from matplotlib.colors import ListedColormap
+    from matplotlib.patches import Patch
+
+    if ax is None:
+        ax = _new_axes()
+    # Points of the reference element, mapped to the film: its outline, with
+    # points along each edge so that a curved edge is drawn curved, and a few
+    # inside it at which the feed is sampled.
+    ref = reference_corners(film.basis)
+    polar = [name for name, _ in film.coords] == ["r", "theta"]
+    centre = ref.mean(axis=1, keepdims=True)
+    inside = np.concatenate([ref, centre, 0.5 * (ref + centre)], axis=1)
+    mapping = film.basis.mapping
+    # every edge without its last point, which is the first of the next edge
+    edges = element_edges(film.basis, 24 if polar else 6)[..., :-1]
+    outline = edges.reshape(2, edges.shape[1], -1).transpose(0, 2, 1)
+    points = mapping.F(inside).transpose(0, 2, 1)
+    units = [u for _, u in film.coords]
+
+    def shown(x):
+        """Film coordinates as drawn: display units, a disc if polar."""
+        if polar:
+            r = display.shown(x[0], "m", coordinate=True)
+            return [r * np.cos(x[1]), r * np.sin(x[1])]
+        return [display.shown(v, u, coordinate=True) for v, u in zip(x, units)]  # noqa: B905
+
+    # What is behind an element, sampled at its corners, its centre and the
+    # points half way between: porous where anything passes into the film,
+    # supplied where the supply also acts on the back there.
+    porous = film.porous
+    passes = _over(porous.kappa, points) / _over(porous.hp, points) > 0.0
+    if porous.face_seal is not None:
+        passes &= ~np.asarray(_over(porous.face_seal, points), dtype=bool)
+    supplied = passes
+    if getattr(film, "body", None) is not None:
+        # a porous body (porous_body.on_body) takes its supply on faces of its
+        # own, not on the back of the film face
+        supplied = np.zeros_like(passes)
+    elif porous.feed_area is not None:
+        supplied = passes & np.asarray(_over(porous.feed_area, points), dtype=bool)
+    # 0 nonporous, 1 porous, 2 porous with gas supply: most of the element
+    kind = np.where(
+        supplied.mean(axis=0) >= 0.5, 2, np.where(passes.mean(axis=0) >= 0.5, 1, 0)
+    )
+    polygons = np.stack(shown(outline), axis=-1).transpose(1, 0, 2)
+    ax.add_collection(
+        PolyCollection(
+            polygons,
+            array=kind,
+            cmap=ListedColormap(["white", _POROUS, _SUPPLIED]),
+            clim=(-0.5, 2.5),
+            edgecolors="0.45" if mesh else "face",
+            linewidths=0.2 if mesh else 0.0,
+        )
+    )
+    handles = [
+        Patch(facecolor=colour, edgecolor="0.45", label=label)
+        for value, colour, label in (
+            (2, _SUPPLIED, "porous, gas supply"),
+            (1, _POROUS, "porous"),
+            (0, "white", "nonporous"),
+        )
+        if np.any(kind == value)
+    ]
+    for k, (name, (dofs, pressure)) in enumerate(film.boundaries.items()):
+        ex, ey = shown(film.basis.doflocs[:, np.asarray(dofs, dtype=int)])
+        shown_p = display.shown(pressure, "Pa")
+        label = f"{name}: {shown_p:.4g} {display.unit('Pa')['display']}"
+        (line,) = ax.plot(ex, ey, ".", ms=3, color=_EDGES[k % len(_EDGES)], label=label)
+        handles.append(line)
+    if polar:
+        ax.set_xlabel(display.label("x", "m", coordinate=True))
+        ax.set_ylabel(display.label("y", "m", coordinate=True))
+    else:
+        (x_name, x_unit), (y_name, y_unit) = film.coords
+        ax.set_xlabel(display.label(x_name, x_unit, coordinate=True))
+        ax.set_ylabel(display.label(y_name, y_unit, coordinate=True))
+    ax.autoscale_view()
+    if polar or units[0] == units[1]:
+        ax.set_aspect("equal")
+    if legend:  # below the axes, so that it never covers the film
+        ax.legend(
+            handles=handles,
+            fontsize=7,
+            loc="upper center",
+            bbox_to_anchor=(0.5, 0.0),
+            borderaxespad=5.5,  # in font sizes: clear of the axis label
+            ncols=min(3, len(handles)),
+            frameon=False,
+        )
+    return ax
+
+
+def _along_line(u, v, t, values, s, v0: float) -> np.ndarray:
+    """Values of a triangulated field at the points (s, v0); NaN outside it.
+
+    u and v are the coordinates of the points along and across the line and
+    t the triangles, shape (m, 3). The field is linear on each triangle.
+    """
+    vt = v[t]
+    t = t[(vt.min(axis=1) <= v0) & (vt.max(axis=1) >= v0)]  # the ones the line meets
+    out = np.full(len(s), np.nan)
+    if not len(t):
+        return out
+    (u0, u1, u2), (c0, c1, c2) = u[t].T, v[t].T
+    det = (c1 - c2) * (u0 - u2) + (u2 - u1) * (c0 - c2)
+    t, u0, u1, u2, c0, c1, c2, det = (
+        a[det != 0.0] for a in (t, u0, u1, u2, c0, c1, c2, det)
+    )
+    ds, dv = s[:, None] - u2, v0 - c2
+    w0 = ((c1 - c2) * ds + (u2 - u1) * dv) / det
+    w1 = ((c2 - c0) * ds + (u0 - u2) * dv) / det
+    weights = np.stack([w0, w1, 1.0 - w0 - w1], axis=-1)  # (n, m, 3)
+    inside = weights.min(axis=-1) >= -1e-9
+    hit = inside.any(axis=1)
+    first = inside.argmax(axis=1)[hit]
+    out[hit] = np.sum(weights[hit, first] * values[t[first]], axis=1)
+    return out
+
+
+def plot_output(
+    result: dict,
+    output: str,
+    ax=None,
+    *,
+    x_axis: int = 0,
+    sign: float = 1.0,
+    label: str | None = None,
+    cases: list | None = None,
+    normalise=None,
+    x_normalise=None,
+    **line,
+):
+    """Plot one output of a study against a swept quantity, one line per case.
+
+    With two swept quantities, x_axis picks the one on the horizontal axis
+    and every value of the other one gets its own line. Values are shown in
+    display units, taken from the result. sign = -1 flips the output (a
+    restoring force plotted as positive), label replaces the axis label,
+    cases restricts the plot to the named cases, and any other keyword goes
+    to matplotlib's plot (color, linestyle, marker, ...). Returns the axes.
+    Raises ValueError for a result without a swept quantity, and if a case
+    lacks the output or none of the named cases is in the result.
+
+    normalise draws the output in a scheme of ``openairbearing.normalise``
+    instead of display units, and x_normalise the swept quantity on the
+    horizontal axis. Each is a function f(values, at) called once for every
+    drawn line, which returns a ``normalise.Normalised`` whose label becomes
+    the axis label with the unit [-]. values are the SI values of that line
+    (the output after sign, or the swept quantity), one per point along the
+    horizontal axis; at maps the path of every swept quantity ("position.h",
+    "ps", ...) to its SI value at each of those points, so a reference that
+    is itself swept is taken point by point. A scheme takes its reference
+    quantities explicitly, so bind the rest, for example:
+
+        plot_output(result, "stiffness.h.h", sign=-1.0,
+                    normalise=lambda k, at: normalise.stiffness_over_gauge_supply(
+                        k, gap=at["position.h"], ps=at.get("ps", ps), pa=pa,
+                        area=area),
+                    x_normalise=lambda h, at: normalise.feeding_parameter(
+                        h, kappa=kappa, hp=hp, radius=radius))
+
+    Either may also be a dict from case name to such a function, for cases
+    whose reference quantities differ (another size); a plotted case missing
+    from it raises ValueError, and so do lines whose schemes give different
+    labels for the same axis. Left out, nothing changes: display units and
+    the labels of the result.
+    """
+    axes = result["axes"]
+    if not axes:
+        raise ValueError("This result has no swept quantity to plot against.")
+    if ax is None:
+        ax = _new_axes()
+    x_info = axes[x_axis]
+    x_si = np.array(x_info["values"], dtype=float)
+    other = axes[1 - x_axis] if len(axes) == 2 else None
+
+    info = None
+    x_labels, y_labels = set(), set()
+    for case in result["cases"]:
+        if cases is not None and case["name"] not in cases:
+            continue
+        if output not in case["outputs"]:
+            raise ValueError(f"Case {case['name']!r} has no output {output!r}.")
+        info = case["outputs"][output]
+        y_si = sign * np.array(info["values"], dtype=float)
+        if other is None:
+            lines = [(case["name"], y_si, {x_info["path"]: x_si})]
         else:
-            continue
+            if x_axis == 1:
+                y_si = y_si.T  # rows follow the horizontal axis
+            lines = []
+            for k, value in enumerate(other["values"]):
+                shown = value * other["scale"]
+                name = f"{case['name']}, {other['label']} {shown:g} {other['display']}"
+                at = {x_info["path"]: x_si,
+                      other["path"]: np.full(x_si.shape, float(value))}  # fmt: skip
+                lines.append((name, y_si[:, k], at))
+        for name, y_line, at in lines:
+            if normalise is None:
+                y = y_line * info["scale"]
+                y_labels.add(f"{info['label']} [{info['display']}]")
+            else:
+                y, y_label = _normalised(normalise, case["name"], y_line, at)
+                y_labels.add(y_label)
+            if x_normalise is None:
+                x = x_si * x_info["scale"]
+                x_labels.add(f"{x_info['label']} [{x_info['display']}]")
+            else:
+                x, x_label = _normalised(x_normalise, case["name"], x_si, at)
+                x_labels.add(x_label)
+            ax.plot(x, y, **{"label": name, **line})
 
-        if p_index is not None and pressure_index is not None:
-            raise ValueError("Use only one of p_index or pressure_index")
-
-        selected_index = pressure_index if pressure_index is not None else p_index
-        h_idx = _resolve_pressure_index(
-            result,
-            p_profiles.shape[1],
-            pressure_index=selected_index,
-        )
-
-        pressures = (p_profiles[:, h_idx] - bearing.pa) * 1e-6
-        ax.plot(
-            x_coords * 1e3,
-            pressures,
-            label=result.name,
-            color=_solver_color(result, index=idx),
-            linestyle=_solver_linestyle(result, index=idx),
-            marker=_solver_marker(result, index=idx),
-        )
-
-    ax.set_xlabel("x (mm)")
-    ax.set_ylabel("p (MPa)")
-    _apply_title(ax, title)
-    if legend:
-        _style_legend(ax.legend())
-    ax.grid(False)
-    if created_new:
-        fig.tight_layout()
-    return fig
-
-
-def get_pressure_2d_z_range(bearing, results):
-    """Compute pressure range (min/max) across all 2D results for consistent colorbar.
-
-    Args:
-        bearing: Bearing object with ambient pressure reference ``pa``.
-        results: Result object or list of Result objects with p_2d.
-
-    Returns:
-        list: [min_pressure_mpa, max_pressure_mpa] normalized by ambient pressure.
-    """
-    results = [r for r in _as_list(results) if getattr(r, "p_2d", None) is not None]
-    if not results:
-        return [0.0, 1.0]
-
-    z_min_pa = np.inf
-    z_max_pa = -np.inf
-    for result in results:
-        for pfield in result.p_2d:
-            z = np.asarray(pfield).ravel()
-            zr = np.nan_to_num(z - bearing.pa, nan=0.0, posinf=0.0, neginf=0.0)
-            z_min_pa = min(z_min_pa, float(np.min(zr)))
-            z_max_pa = max(z_max_pa, float(np.max(zr)))
-
-    if not np.isfinite(z_min_pa):
-        z_min_pa = 0.0
-    if not np.isfinite(z_max_pa) or z_max_pa <= 0:
-        z_max_pa = 1.0
-
-    return [z_min_pa * 1e-6, z_max_pa * 1e-6]
-
-
-def plot_pressure_2d(
-    bearing,
-    results,
-    *,
-    pressure_index=None,
-    legend=True,
-    slider=True,
-    include_frames=True,
-    show_colorbar=True,
-    z_range_mpa=None,
-    style="surface",
-    title="auto",
-    ax=None,
-):
-    """Plot 2D pressure distribution using scikit-fem visualization.
-
-    Args:
-        bearing: Bearing object with fem_2d.basis for mesh interpolation.
-        results: Result object or list of Result objects with p_2d.
-        pressure_index: Optional pressure field index. Defaults to max stiffness index.
-        legend: Unused, kept for compatibility.
-        slider: Unused, kept for compatibility.
-        include_frames: Unused, kept for compatibility.
-        show_colorbar: Whether to show colorbar. Defaults to True.
-        z_range_mpa: Optional [min, max] pressure range in MPa for colorbar scaling.
-        style: Unused, kept for compatibility with previous API.
-        title: Plot title. Use "auto" for default dynamic title or None to disable.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing the plot.
-    """
-    del legend, slider, include_frames, style
-
-    results = _as_list(results)
-    result = next((r for r in results if getattr(r, "p_2d", None) is not None), None)
-    if result is None:
-        return empty_figure()
-
-    pfield = _select_pressure_field(result, pressure_index=pressure_index)
-    z_mpa = (np.asarray(pfield).ravel() - bearing.pa) * 1e-6
-
-    z_range = (
-        z_range_mpa
-        if z_range_mpa is not None
-        else get_pressure_2d_z_range(bearing, [result])
-    )
-
-    fig, ax, created_new = _ensure_axes(ax=ax)
-    skfem_plot(
-        bearing.fem_2d.basis,
-        z_mpa,
-        ax=ax,
-        cmap="jet",
-        nrefs=1,
-        vmin=z_range[0],
-        vmax=z_range[1],
-        colorbar=False,
-    )
-    ax.set_xlabel("x (mm)")
-    ax.set_ylabel("y (mm)")
-    _apply_mm_axis_format(ax)
-    title_text = (
-        f"Pressure distribution ({getattr(result, 'name', 'result')})"
-        if title == "auto"
-        else title
-    )
-    _apply_title(ax, title_text)
-    ax.set_aspect("equal")
-    if show_colorbar:
-        mappable = ax.collections[-1] if ax.collections else None
-        if mappable is not None:
-            fig.colorbar(mappable, ax=ax, label="p (MPa)")
-    if created_new:
-        fig.tight_layout()
-    return fig
-
-
-def plot_xy_shape(bearing, *, title="XY profile", ax=None):
-    """Plot bearing footprint in XY plane.
-
-    Args:
-        bearing: Bearing object with geometry properties (case, xa, ya, xc).
-        title: Plot title. Use None to disable the title.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing the plot.
-    """
-    fig, ax, created_new = _ensure_axes(ax=ax)
-    case = bearing.case
-
-    if case in ("circular", "annular"):
-        theta = np.linspace(0, 2 * np.pi, 300)
-        ax.fill(
-            bearing.xa * np.cos(theta) * 1e3,
-            bearing.xa * np.sin(theta) * 1e3,
-            color="lightgray",
-            edgecolor="black",
-        )
-        if case == "annular":
-            ax.fill(
-                bearing.xc * np.cos(theta) * 1e3,
-                bearing.xc * np.sin(theta) * 1e3,
-                color="white",
-                edgecolor="black",
+    if info is None:
+        raise ValueError("None of the named cases is in this result.")
+    for which, labels in (("horizontal", x_labels), ("vertical", y_labels)):
+        if len(labels) > 1:
+            raise ValueError(
+                f"The lines give different labels for the {which} axis, "
+                f"{sorted(labels)}: draw them on separate axes."
             )
-        ax.set_aspect("equal")
-    elif case == "rectangular":
-        x = 0.5 * bearing.xa * 1e3
-        y = 0.5 * bearing.ya * 1e3
-        ax.fill([-x, -x, x, x], [-y, y, y, -y], color="lightgray", edgecolor="black")
-        ax.set_aspect("equal")
-    else:
-        ax.plot([0, bearing.xa * 1e3], [0, 0], color="black")
-
-    ax.set_xlabel("x (mm)")
-    ax.set_ylabel("y (mm)")
-    _apply_mm_axis_format(ax)
-    _apply_title(ax, title)
-    if created_new:
-        fig.tight_layout()
-    return fig
+    ax.set_xlabel(x_labels.pop())
+    ax.set_ylabel(label or y_labels.pop())
+    ax.legend()
+    return ax
 
 
-def plot_xz_shape(bearing, *, title="XZ profile", ax=None):
-    """Plot bearing geometry profile in XZ plane.
-
-    Args:
-        bearing: Bearing object with geometry properties (x, geom_1d).
-        title: Plot title. Use None to disable the title.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing the plot.
-    """
-    fig, ax, created_new = _ensure_axes(ax=ax)
-    if getattr(bearing, "geom_1d", None) is None:
-        return empty_figure()
-
-    x = np.asarray(getattr(bearing, "x", [])) * 1e3
-    z = np.asarray(bearing.geom_1d) * 1e6
-    ax.plot(x, z, color="black")
-    ax.fill_between(x, z, z.max() + 1, color="lightgray", alpha=0.6)
-    ax.set_xlabel("x (mm)")
-    ax.set_ylabel("Shape (μm)")
-    _apply_title(ax, title)
-    if created_new:
-        fig.tight_layout()
-    return fig
+def _normalised(scheme, case: str, values, at: dict):
+    """Values and axis label of one line in a scheme (see plot_output)."""
+    result = _scheme(scheme, case)(values, at)
+    return np.asarray(result.values, dtype=float), f"{result.label} [-]"
 
 
-def plot_geometry_error(bearing, *, title="Mesh & Geometry", ax=None):
-    """Plot 3D mesh with geometry error field.
-
-    Args:
-        bearing: Bearing object with fem_2d.basis and geom_2d (2D geometry field).
-        title: Plot title. Use None to disable the title.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing the plot.
-    """
-    basis_2d = getattr(getattr(bearing, "fem_2d", None), "basis", None)
-    if basis_2d is None or getattr(bearing, "geom_2d", None) is None:
-        return empty_figure()
-
-    fig, ax, created_new = _ensure_axes(ax=ax)
-    z_um = np.asarray(bearing.geom_2d).ravel() * 1e6
-
-    if getattr(ax, "name", None) == "3d":
-        x_mm = np.asarray(basis_2d.doflocs[0]).ravel() * 1e3
-        y_mm = np.asarray(basis_2d.doflocs[1]).ravel() * 1e3
-        triangulation = mtri.Triangulation(x_mm, y_mm)
-        surface = ax.plot_trisurf(
-            triangulation,
-            z_um,
-            cmap="jet",
-            linewidth=0.0,
-            antialiased=False,
-        )
-        ax.set_xlabel("x (mm)")
-        ax.set_ylabel("y (mm)")
-        ax.set_zlabel("z (μm)")
-        _apply_title(ax, title)
-        fig.colorbar(surface, ax=ax, label="z (μm)")
-        if created_new:
-            fig.tight_layout()
-        return fig
-
-    skfem_plot(
-        basis_2d,
-        z_um,
-        ax=ax,
-        cmap="jet",
-        nrefs=1,
-        colorbar=False,
-    )
-    ax.set_xlabel("x (mm)")
-    ax.set_ylabel("y (mm)")
-    _apply_title(ax, title)
-    ax.set_aspect("equal")
-    mappable = ax.collections[-1] if ax.collections else None
-    if mappable is not None:
-        fig.colorbar(mappable, ax=ax, label="z (μm)")
-    if created_new:
-        fig.tight_layout()
-    return fig
-
-
-def plot_bearing_shape(bearing):
-    """Generate all bearing geometry plots (XY, XZ, 3D mesh).
-
-    Args:
-        bearing: Bearing object.
-
-    Returns:
-        list: List of matplotlib Figure objects.
-    """
-    figs = [plot_xy_shape(bearing), plot_xz_shape(bearing)]
-    if getattr(getattr(bearing, "fem_2d", None), "basis", None) is not None:
-        figs.append(plot_geometry_error(bearing))
-    return figs
-
-
-def plot_legend_only(results, *, ax=None):
-    """Generate a standalone legend figure from results.
-
-    Args:
-        results: Result object or list of Result objects.
-        ax: Matplotlib axes or None to create new.
-
-    Returns:
-        matplotlib.figure.Figure: Figure containing legend only.
-    """
-    results = _as_list(results)
-    fig, ax, created_new = _ensure_axes(ax=ax, figsize=(5, 1.2))
-    handles = []
-    seen = {}
-    for idx, result in enumerate(results):
-        name = getattr(result, "name", "result")
-        if name in seen:
-            continue
-        seen[name] = idx
-        handles.append(
-            Line2D(
-                [0],
-                [0],
-                color=_solver_color(result, index=idx),
-                linestyle=_solver_linestyle(result, index=idx),
-                marker=_solver_marker(result, index=idx),
-                lw=2,
-                label=name,
-            )
-        )
-    if handles:
-        _style_legend(
-            ax.legend(handles=handles, loc="center", ncol=max(1, len(handles)))
-        )
-    ax.axis("off")
-    if created_new:
-        fig.tight_layout()
-    return fig
-
-
-def plot_subplots(
-    items,
-    plot_func,
-    *,
-    n_cols=2,
-    projection=None,
-    figsize=None,
-    figsize_per_subplot=(5.0, 4.0),
-    title_getter=None,
-    hide_unused=True,
-    plot_kwargs=None,
-):
-    """Create a grid of subplots by applying a function to each item.
-
-    Args:
-        items: Iterable of objects to plot.
-        plot_func: Callable(item, ax=ax, **plot_kwargs) that plots the item.
-        n_cols: Number of subplot columns. Defaults to 2.
-        projection: Axis projection type (e.g., '3d'). Defaults to None.
-        figsize: Explicit figure size (width, height) in inches.
-            If None, computed from items and figsize_per_subplot.
-        figsize_per_subplot: Default size per subplot when figsize
-            not provided. Defaults to (5.0, 4.0).
-        title_getter: Optional callable(item) that returns a title for each subplot.
-        hide_unused: Whether to hide unused subplot axes. Defaults to True.
-        plot_kwargs: Dict of additional keyword arguments for plot_func.
-
-    Returns:
-        tuple: (figure, list_of_axes) for populated subplots.
-    """
-    items = list(items)
-    if not items:
-        return empty_figure(), []
-
-    n_cols = max(1, int(n_cols))
-    n_rows = int(np.ceil(len(items) / n_cols))
-
-    if figsize is None:
-        figsize = (
-            figsize_per_subplot[0] * n_cols,
-            figsize_per_subplot[1] * n_rows,
-        )
-
-    fig = plt.figure(figsize=figsize)
-    axes = [
-        fig.add_subplot(n_rows, n_cols, index + 1, projection=projection)
-        if projection
-        else fig.add_subplot(n_rows, n_cols, index + 1)
-        for index in range(n_rows * n_cols)
-    ]
-
-    call_kwargs_base = dict(plot_kwargs or {})
-    for index, item in enumerate(items):
-        ax = axes[index]
-        call_kwargs = dict(call_kwargs_base)
-        call_kwargs["ax"] = ax
-        plot_func(item, **call_kwargs)
-        if title_getter is not None:
-            ax.set_title(title_getter(item))
-
-    if hide_unused:
-        for index in range(len(items), len(axes)):
-            axes[index].axis("off")
-
-    fig.tight_layout()
-    return fig, axes[: len(items)]
-
-
-def plot_key_results(bearing, results, *, legend=True):
-    """Generate a set of key result plots for comprehensive bearing analysis.
-
-    Creates plots for load capacity, stiffness, 1D pressure (if available),
-    supply and ambient flow rates, and optionally chamber flow, moment, and shear force.
-
-    Args:
-        bearing: Bearing object.
-        results: Result object or list of Result objects.
-        legend: Whether to include legends in plots. Defaults to True.
-
-    Returns:
-        list: List of matplotlib Figure objects.
-    """
-    results = _as_list(results)
-    figs = [
-        plot_load_capacity(bearing, results, legend=legend),
-        plot_stiffness(bearing, results, legend=legend),
-    ]
-    if any(
-        getattr(result, "p", None) is not None
-        or getattr(result, "p_1d", None) is not None
-        for result in results
-    ):
-        figs.append(plot_pressure_1d(bearing, results, legend=legend))
-    figs.extend(
-        [
-            plot_supply_flow_rate(bearing, results, legend=legend),
-            plot_ambient_flow_rate(bearing, results, legend=legend),
-        ]
-    )
-    if bearing.type == "seal":
-        figs.append(plot_chamber_flow_rate(bearing, results, legend=legend))
-    if any(getattr(result, "moment", None) is not None for result in results):
-        figs.append(plot_moment(bearing, results, legend=legend))
-    if any(getattr(result, "shear_force", None) is not None for result in results):
-        figs.append(plot_shear_force(bearing, results, legend=legend))
-    return figs
-
-
-def empty_figure():
-    """Create an empty figure with axes turned off.
-
-    Useful as a placeholder when plotting is not possible due to missing data.
-
-    Returns:
-        matplotlib.figure.Figure: Empty figure.
-    """
-    fig, ax = plt.subplots()
-    ax.axis("off")
-    fig.tight_layout()
-    return fig
-
-
-def apply_export_layout(figure: Figure):
-    """Apply export-ready layout formatting to a figure.
-
-    Prepares figure for file export (PDF, PNG, etc.).
-    Currently a pass-through placeholder for future layout adjustments.
-
-    Args:
-        figure: matplotlib Figure object.
-
-    Returns:
-        matplotlib.figure.Figure: The same figure object.
-    """
-    return figure
+def _scheme(scheme, case: str):
+    """The normalisation of one case: scheme itself, or its entry for case."""
+    if not isinstance(scheme, dict):
+        return scheme
+    if case not in scheme:
+        raise ValueError(f"No normalisation is given for case {case!r}.")
+    return scheme[case]

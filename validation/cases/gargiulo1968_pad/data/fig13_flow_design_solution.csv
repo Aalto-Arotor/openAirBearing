@@ -1,0 +1,20 @@
+# The source's own numerical solution for the flow of the design example, which
+# it finds independent of the supply pressure (p. 817): the curve of Fig. 13,
+# p. 817.
+# Digitised as fig12_load_design_solution.csv. Reading error about 0.01.
+bearing_number,flow
+1,0.684
+1.5,0.646
+2,0.613
+3,0.565
+4,0.529
+5,0.494
+7,0.445
+10,0.382
+15,0.326
+20,0.279
+30,0.223
+40,0.191
+50,0.166
+70,0.134
+95,0.112

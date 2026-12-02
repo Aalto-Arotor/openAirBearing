@@ -1,0 +1,9 @@
+# Free flow of the bearing in the permeability test: volume flow against the
+# pressure drop over the disc. Table 1, p. 6 (set-up: Fig. 3).
+# Source: P. Xiao et al., Membranes 12 (2022) 898, doi:10.3390/membranes12090898.
+# Tabulated in the reference.
+dp_mpa,flow_1e-5_m3_per_s
+0.02,8.633
+0.03,13.283
+0.04,18.583
+0.05,23.267

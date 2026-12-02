@@ -1,42 +1,85 @@
-# This workflow will install Python dependencies, run tests and lint with a single version of Python
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python
-
 name: Unit Tests
+
+# What runs when.
+# - Every push to a pull request, and every push to main: lint and the fast
+#   tests, in one job. A newer push cancels the run of the one before it.
+# - The slow unit tests and the validation cases: once a week, and whenever
+#   someone starts them by hand (Actions > Unit Tests > Run workflow).
 
 on:
   push:
     branches: [ "main", "dev" ]
+    paths-ignore: [ "README.md", "docs/**" ]
   pull_request:
     branches: [ "main", "dev" ]
+    paths-ignore: [ "README.md", "docs/**" ]
+  schedule:
+    - cron: "0 3 * * 1"  # Mondays, 03:00 UTC
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
 
     steps:
     - uses: actions/checkout@v4
     - name: Set up Python 3.12
-      uses: actions/setup-python@v3
+      uses: actions/setup-python@v5
       with:
         python-version: "3.12"
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install ruff pytest pytest-cov coveralls
-    - name: Install openairbearing in editable mode
-      run: pip install -e .
+        # playwright drives the Chrome that the runner already has; no browser download
+        pip install ruff pytest pytest-xdist pytest-timeout pytest-cov coveralls httpx playwright
+    - name: Install openairbearing in editable mode, with the web workbench
+      run: pip install -e ".[web,gas]"
     - name: Lint with Ruff
       run: |
         ruff check .
         ruff format --check .
     - name: Test with pytest
+      env:
+        MPLBACKEND: Agg
       run: |
-        pytest tests/ --doctest-modules --junitxml=junit/test-results.xml --cov=openairbearing --cov-report=xml --cov-report=html --cov-report=term
+        pytest tests/ -n auto --doctest-modules --junitxml=junit/test-results.xml --cov=openairbearing --cov-report=xml --cov-report=html --cov-report=term -m "not slow and not validation"
     - name: Upload coverage to Coveralls
+      # Without a Coveralls token the upload fails; that must not fail the tests.
+      continue-on-error: true
       env:
         COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_REPO_TOKEN }}
       run: coveralls
+
+  slow:
+    # The slower tier: long unit tests and the comparisons with published data.
+    # A measurement that moved is reported in the warnings summary of this job
+    # and does not fail it (validation/common.py).
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install openairbearing with the gas properties
+      run: |
+        python -m pip install --upgrade pip
+        pip install pytest pytest-xdist pytest-timeout httpx playwright
+        pip install -e ".[web,gas]"
+    - name: Slow unit tests and validation cases
+      env:
+        MPLBACKEND: Agg
+        # never a stored result in CI (validation/store.py)
+        OAB_VALIDATION_FRESH: "1"
+      # one case per worker; the longest single case sets the time
+      run: pytest tests/ -m "slow or validation" -n auto

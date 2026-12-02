@@ -1,0 +1,32 @@
+# Mass flow through the two porous bushings with the shaft removed.
+# Source: Sneck, Elwell, ASLE Trans. 8 (1965) 339-345, Fig. 3, p. 341.
+# Digitised from the raster scan (rendered at 600 dpi): marker centres by
+# template matching, and by eye where markers overlap, scaled by the frame
+# (0 to 5000 lbf^2/in^4, 0 to 8e-3 lbm/s). Reading error about
+# 30 lbf^2/in^4 and 0.05e-3 lbm/s. The two overlapping circles near
+# 400 lbf^2/in^4 are read as two points.
+# bearing: 0 = left (circles), 1 = right (triangles); dp2_psi2: ps^2 - pa^2
+# in lbf^2/in^4 (absolute pressures); mdot_mlbm_s: mass flow in 1e-3 lbm/s.
+bearing,dp2_psi2,mdot_mlbm_s
+0,171,0.500
+0,368,0.915
+0,420,0.955
+0,647,1.522
+0,896,2.146
+0,960,2.249
+0,1322,2.949
+0,1663,3.779
+0,1800,3.739
+0,2274,4.751
+0,2535,5.478
+0,2752,5.660
+0,3343,7.506
+0,3347,6.557
+1,352,0.773
+1,918,1.879
+1,978,1.923
+1,1661,3.227
+1,1742,3.267
+1,2609,4.958
+1,2738,5.006
+1,3674,6.694

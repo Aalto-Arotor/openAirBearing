@@ -1,0 +1,26 @@
+# Measured dimensionless load of the design example: a 5.0 in graphite pad,
+# 0.5 in thick, fed from a central hole of 0.125 in radius and four annular
+# grooves 0.25 in wide centred at radii 0.5, 1.0, 1.5 and 2.0 in (Fig. 11,
+# p. 816), rim sealed. Points at supply pressure ratios Ps/Pa = 3.0 (circles)
+# and 7.67 (squares).
+# Source: Gargiulo and Gilmour (1968), Fig. 12, p. 816.
+# Digitised from the raster scan (300 dpi): axes calibrated on the frame
+# (bearing number 1 and 100, load 0 and 1; no skew), each marker centre taken as
+# the centroid of its dark pixels with the grid lines left out, checked by
+# drawing it over the scan. Reading error about 2 % in the bearing number and
+# 0.005 in the load.
+# bearing_number = 12 Ro^2 kz / (H c^3), load = W / (pi Ro^2 (Ps - Pa)).
+ps_ratio,bearing_number,load
+3.0,1.60,0.253
+3.0,2.34,0.261
+3.0,4.27,0.369
+3.0,7.10,0.433
+3.0,12.5,0.502
+3.0,22.5,0.573
+3.0,46.7,0.633
+7.67,4.31,0.343
+7.67,7.38,0.416
+7.67,9.68,0.504
+7.67,23.4,0.579
+7.67,61.6,0.655
+7.67,78.1,0.686

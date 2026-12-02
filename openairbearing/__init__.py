@@ -1,117 +1,36 @@
-"""OpenAir - Air Bearing Analysis Tool.
+"""openairbearing: analysis of externally pressurised gas bearings.
 
-This package provides tools for analyzing and visualizing air bearing performance.
+    from openairbearing import core, plots, study
+
+``core`` holds the gas model, the film solver, the bearing geometries and the
+closed-form reference solutions; ``study`` runs sweeps and comparisons from
+plain request documents; ``plots`` draws their results with matplotlib,
+``display`` converts SI values to the units people read and ``normalise`` to
+the dimensionless forms of published curves, each scheme by its name;
+``python -m openairbearing.ui`` starts the web workbench on top of them.
 """
 
-# Version information
-__version__ = "0.2.1"
+__version__ = "1.0.0"
 
-# Import specific bearing classes
-# Import app factory for direct package-level access
-from .app.app import build_app
-from .bearings import (
-    AnnularBearing,
-    CircularBearing,
-    InfiniteLinearBearing,
-    JournalBearing,
-    RectangularBearing,
-)
-from .mesh import OABMeshQuad1, OABMeshTri1
+import time as _time
 
-# Import visualization functions
-from .plots import (
-    assign_result_styles,
-    plot_ambient_flow_rate,
-    plot_bearing_shape,
-    plot_chamber_flow_rate,
-    plot_geometry_error,
-    plot_key_results,
-    plot_legend_only,
-    plot_load_capacity,
-    plot_moment,
-    plot_pressure_1d,
-    plot_pressure_2d,
-    plot_shear_force,
-    plot_stiffness,
-    plot_subplots,
-    plot_supply_flow_rate,
-    plot_xy_shape,
-    plot_xz_shape,
+# When the package was imported: a source file changed on disk after this is
+# not the code this process runs (validation/store.py stores no result then).
+_IMPORTED_AT = _time.time()
+
+from . import (  # noqa: E402
+    core,
+    display,
+    normalise,
+    plots,
+    study,
 )
 
-# Import solver functions
-from .solution_analytic import solve_bearing_analytic
-from .solution_fem import (
-    solve_bearing_fem_1d,
-    solve_bearing_fem_2d,
-    solve_bearing_fem_2d_nonlinear,
-)
-
-# Import utility functions
-from .utils import (
-    Result,
-    get_area,
-    get_beta,
-    get_geom_1d,
-    get_geom_2d,
-    get_kappa,
-    get_Qsc,
-)
-
-# Define what should be available when using 'from openairbearing import *'
 __all__ = [
-    # App
-    "app",
-    "build_app",
-    # Version
     "__version__",
-    # Bearing types
-    "RectangularBearing",
-    "CircularBearing",
-    "AnnularBearing",
-    "InfiniteLinearBearing",
-    "JournalBearing",
-    # Bearing parameters
-    "get_kappa",
-    "get_Qsc",
-    "get_beta",
-    "get_geom_1d",
-    "get_geom_2d",
-    "get_area",
-    # Result type
-    "Result",
-    # Mesh
-    "OABMeshQuad1",
-    "OABMeshTri1",
-    # Solver
-    "solve_bearing_analytic",
-    "solve_bearing_fem_1d",
-    "solve_bearing_fem_2d",
-    "solve_bearing_fem_2d_nonlinear",
-    # Visualization
-    "assign_result_styles",
-    "plot_subplots",
-    "plot_bearing_shape",
-    "plot_key_results",
-    "plot_legend_only",
-    "plot_load_capacity",
-    "plot_stiffness",
-    "plot_moment",
-    "plot_shear_force",
-    "plot_pressure_1d",
-    "plot_pressure_2d",
-    "plot_geometry_error",
-    "plot_supply_flow_rate",
-    "plot_chamber_flow_rate",
-    "plot_ambient_flow_rate",
-    "plot_xy_shape",
-    "plot_xz_shape",
+    "core",
+    "display",
+    "normalise",
+    "plots",
+    "study",
 ]
-
-
-def __getattr__(name):
-    if name == "app":
-        from .app.app import app as app_instance
-
-        return app_instance
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

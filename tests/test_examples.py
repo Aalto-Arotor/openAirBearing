@@ -1,3 +1,5 @@
+"""Every example runs end to end, at reduced resolution."""
+
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
@@ -7,8 +9,21 @@ import pytest
 
 matplotlib.use("Agg")
 
-
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
+
+# example file -> arguments of its main() that keep the run short
+QUICK = {
+    "ex01_circular_baseline.py": {"n_gaps": 4},
+    "ex02_circular_geometry_error_comparison.py": {"n_gaps": 4},
+    "ex03_rectangular_velocity_comparison.py": {"n_gaps": 3},
+    "ex04_custom_geometry_function.py": {"n_gaps": 3},
+    "ex05_experimental_comparison.py": {"n_gaps": 8},
+    "ex06_circular_tilt_sweep.py": {"n_tilt": 5},
+    "ex07_journal_geometry_error_comparison.py": {"n_points": 3},
+    "ex08_parameter_sweep.py": {"quick": True},
+    "ex09_newway_thrust_bushing.py": {"quick": True},
+    "ex10_study_tilt_and_compare.py": {},
+}
 
 
 def _load_module(example_path: Path):
@@ -19,47 +34,25 @@ def _load_module(example_path: Path):
     return module
 
 
-def _entrypoint(module):
-    if hasattr(module, "main"):
-        return module.main
-    for name in (
-        "circular_baseline_example",
-        "circular_geometry_error_compare",
-        "journal_geometry_error_compare",
-        "rectangular_velocity_compare",
-        "custom_geometry_example",
-        "experimental_comparison_example",
-        "tilt_sweep_example",
-    ):
-        if hasattr(module, name):
-            return getattr(module, name)
-    raise AssertionError(f"No runnable entrypoint found in module {module.__name__}")
+# the long ones run in the slow tier
+SLOW = ("ex09_", "ex10_")
 
 
 @pytest.mark.parametrize(
     "example_name",
     [
-        "ex00_run_app_local.py",
-        "ex01_circular_baseline.py",
-        "ex02_circular_geometry_error_comparison.py",
-        "ex03_rectangular_velocity_comparison.py",
-        "ex04_custom_geometry_function.py",
-        "ex05_experimental_comparison.py",
-        "ex06_circular_tilt_sweep.py",
-        "ex07_journal_geometry_error_comparison.py",
+        pytest.param(name, marks=pytest.mark.slow) if name.startswith(SLOW) else name
+        for name in sorted(QUICK)
     ],
 )
 def test_examples_run(example_name, monkeypatch):
-    example_path = EXAMPLES_DIR / example_name
-    module = _load_module(example_path)
-    run = _entrypoint(module)
-
+    module = _load_module(EXAMPLES_DIR / example_name)
     monkeypatch.setattr(plt, "show", lambda: None)
-
-    # ex00 starts the Dash app; replace it with a no-op for tests.
-    if example_name == "ex00_run_app_local.py":
-        monkeypatch.setattr(module, "main", lambda: None)
-        run = module.main
-
-    run()
+    module.main(**QUICK[example_name])
     plt.close("all")
+
+
+def test_workbench_example_only_starts_the_server():
+    """ex00 must import without the web extra and do nothing until run."""
+    module = _load_module(EXAMPLES_DIR / "ex00_run_app_local.py")
+    assert callable(module.main)

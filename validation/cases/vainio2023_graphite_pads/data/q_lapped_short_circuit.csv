@@ -1,0 +1,37 @@
+# Sample 'Q lapped': short-circuit flow (pad lifted 1.5 mm off the surface) against
+# supply pressure.
+# Fig. 13, p. 185.
+# Source: V. Vainio et al., Precision Engineering 84 (2023) 177-190,
+# doi:10.1016/j.precisioneng.2023.06.014.
+# Read off the figure: the figures are vector graphics in the PDF and the values are
+# the centres of the plotted markers taken from the drawing commands, so the reading
+# error is about 0.1 % of the axis range (0.02 um, 1 N, 0.005 L/min, 0.1 N/um). This is
+# the precision of the reading only; the instrument accuracies are in Table 1 (p. 181).
+# Units are those of the figure (already SI-based); pressures are gauge.
+supply_bar,flow_lpm
+0.00,-0.010
+0.24,0.041
+0.48,0.080
+0.72,0.121
+0.96,0.190
+1.20,0.261
+1.44,0.319
+1.68,0.401
+1.92,0.488
+2.16,0.585
+2.40,0.694
+2.64,0.803
+2.88,0.910
+3.12,1.037
+3.36,1.151
+3.60,1.290
+3.84,1.403
+4.08,1.539
+4.32,1.669
+4.56,1.790
+4.80,1.933
+5.04,2.106
+5.28,2.301
+5.52,2.491
+5.76,2.681
+6.00,2.865

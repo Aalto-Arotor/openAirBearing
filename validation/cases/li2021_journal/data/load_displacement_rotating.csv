@@ -1,0 +1,62 @@
+# Static load against displacement of the floating bearing at 12 and 24 krpm,
+# supply 3.7 bar, clearance 31 µm according to the legend. Fig. 12(A), p. 70.
+# Source: W. Li et al., Lubrication Science 33 (2021) 60-78, doi:10.1002/ls.1527.
+# Digitised from the raster image: the markers of each series (lines removed
+# by an image opening) in the rows of each whole-newton load, their mean
+# column, so the mean of the two branches of the loading loop. Loads below
+# 2 N are left out, where the three series overlap. Reading uncertainty about
+# 0.1 µm. At 15 N they agree with Fig. 13(B) (8.41 and 4.59 µm).
+speed_krpm,load_n,displacement_um
+12,-15,-8.46
+12,-14,-8.17
+12,-13,-7.83
+12,-12,-7.36
+12,-11,-6.80
+12,-10,-6.25
+12,-9,-5.81
+12,-8,-5.51
+12,-7,-4.83
+12,-6,-4.27
+12,-5,-3.64
+12,-4,-2.96
+12,-3,-2.39
+12,-2,-1.98
+12,4,1.65
+12,5,2.26
+12,6,2.95
+12,7,3.65
+12,8,4.26
+12,9,4.91
+12,11,6.13
+12,12,6.73
+12,13,7.24
+12,14,7.69
+12,15,8.40
+24,-15,-4.58
+24,-14,-4.25
+24,-13,-4.01
+24,-12,-3.57
+24,-11,-3.28
+24,-10,-2.99
+24,-9,-2.76
+24,-8,-2.44
+24,-7,-2.13
+24,-6,-1.78
+24,-5,-1.52
+24,-4,-1.10
+24,-3,-0.66
+24,-2,-0.44
+24,2,0.39
+24,3,0.72
+24,4,1.00
+24,5,1.30
+24,6,1.60
+24,7,1.91
+24,8,2.19
+24,9,2.56
+24,10,2.82
+24,11,3.10
+24,12,3.46
+24,13,3.83
+24,14,4.18
+24,15,4.58

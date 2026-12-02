@@ -1,0 +1,23 @@
+# Load of the 43 mm porous SiC pad against gas film thickness at three supply pressures.
+# Source: Xiao, Li, Tang, Tang, Huang, Membranes 12 (2022) 898, Fig. 10(a), p. 12.
+# Read off the plot (marker centres found by image analysis of a 600 dpi render,
+# axes calibrated on the tick marks); reading uncertainty about +-3 N. The film
+# thicknesses are the nominal plotted values (5, 10, ... 25 um). The 0.3 MPa
+# series is repeated in Fig. 10(b) and reads the same there.
+# ps_mpa: supply pressure as labelled in the figure (taken as gauge).
+ps_mpa,h_um,load_n
+0.5,5,638.5
+0.5,10,538.7
+0.5,15,456.7
+0.5,20,363.2
+0.5,25,304.3
+0.4,5,541.8
+0.4,10,454.6
+0.4,15,372.1
+0.4,20,314.8
+0.4,25,252.3
+0.3,5,392.1
+0.3,10,310.1
+0.3,15,282.2
+0.3,20,225.5
+0.3,25,169.3

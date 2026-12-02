@@ -1,3 +1,5 @@
 include README.md
 include LICENSE
-recursive-include openairbearing/app/assets *
+# the tests need validation/ and examples/, which a source archive does not carry
+prune tests
+prune docs

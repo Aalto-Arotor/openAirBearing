@@ -1,0 +1,23 @@
+# Sample 'Q lapped': stiffness against air gap at 6 bar supply, as computed by the
+# authors from the measured load and gap (their Eq. 1).
+# Fig. 14, p. 185; the figure is cut at 100 N/um and at 1 and 10 um.
+# Source: V. Vainio et al., Precision Engineering 84 (2023) 177-190,
+# doi:10.1016/j.precisioneng.2023.06.014.
+# Read off the figure: the figures are vector graphics in the PDF and the values are
+# the centres of the plotted markers taken from the drawing commands, so the reading
+# error is about 0.1 % of the axis range (0.02 um, 1 N, 0.005 L/min, 0.1 N/um). This is
+# the precision of the reading only; the instrument accuracies are in Table 1 (p. 181).
+# Units are those of the figure (already SI-based); pressures are gauge.
+gap_um,k_n_per_um
+9.231,21.08
+8.061,28.29
+7.058,34.21
+6.138,38.79
+5.312,42.45
+4.608,46.35
+3.950,53.27
+3.508,60.41
+3.082,62.74
+2.658,66.98
+2.275,72.47
+1.835,83.88

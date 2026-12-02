@@ -1,0 +1,18 @@
+# Luong et al., Tribology International 37 (2004) 825-832, Fig. 11(b), p. 830: experimental data (open circles), ps - pa = 0.55 MPa.
+# Columns: film thickness h in um; mass flow M in 1e-5 kg/s.
+# Read off the plot: marker centres detected in a 10x rendering of the vector figure, axes calibrated on the grid lines.
+# Estimated reading uncertainty: about +-0.05 um in gap and +-0.02e-5 kg/s in flow.
+h_um,mass_flow_1e-5_kg_per_s
+1.69,2.454
+2.29,2.713
+3.19,3.053
+3.88,3.348
+4.70,3.603
+5.60,3.836
+6.29,4.027
+7.29,4.219
+8.29,4.365
+9.69,4.519
+11.39,4.600
+13.98,4.685
+19.39,4.749

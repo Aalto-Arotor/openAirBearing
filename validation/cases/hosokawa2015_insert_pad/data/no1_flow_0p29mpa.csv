@@ -1,0 +1,18 @@
+# Volume flow of bearing No. 1 (eight 6 mm inlet ports), supply 0.29 MPa gauge, in L/min
+# at atmospheric pressure and 293 K (as stated in the source).
+# Source: Hosokawa, Somaya, Miyatake, Yoshimoto, J. Tribology 137 (2015) 021702,
+# Fig. 13, p. 7. Read off the plot; reading uncertainty about +-0.1 um and
+# +-0.03 L/min.
+h_um,q_lpm
+1.27,0.328
+2.89,0.578
+4.01,0.787
+4.97,0.957
+5.90,1.140
+6.74,1.296
+7.65,1.448
+8.61,1.588
+9.69,1.719
+10.88,1.818
+12.17,1.908
+13.93,1.989

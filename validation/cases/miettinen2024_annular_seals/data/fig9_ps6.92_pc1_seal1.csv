@@ -1,0 +1,24 @@
+# Seal 1: film pressure over ambient against radius over outer
+# radius, supply pressure ratio 6.92, chamber pressure ratio 1,
+# feeding number about 50. Fig. 9, p. 7.
+# Source: M. Miettinen, V. Vainio, R. Viitala, Tribology International 200
+# (2024) 110073, doi:10.1016/j.triboint.2024.110073.
+# Digitised: the figure is vector graphics in the PDF and the values are the
+# centres of the plotted markers taken from the drawing commands, scaled by
+# the axis ticks. Reading error about 0.1 % of the axis range.
+r_over_ra,p_over_pa
+0.3253,2.6620
+0.3707,4.6345
+0.4179,5.3734
+0.4650,5.8053
+0.5123,6.0423
+0.5594,6.1762
+0.6066,6.2359
+0.6537,6.2627
+0.7008,6.2001
+0.7479,6.0819
+0.7951,5.9245
+0.8424,5.6676
+0.8895,5.2899
+0.9368,4.5648
+0.9839,2.9896

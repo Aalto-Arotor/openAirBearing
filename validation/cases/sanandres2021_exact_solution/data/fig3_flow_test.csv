@@ -1,0 +1,15 @@
+# San Andres, Yang, Devitt 2021, Figure 3, p. 10: measured mass flow of the
+# 76.2 mm porous carbon bushing with no shaft installed, vs (ps² - pa²).
+# READ OFF THE PLOT: centres of the seven "TEST" markers located by colour in
+# a 400 dpi rendering, axes calibrated on the plot frame (0-50 bar², 0-1.0 g/s).
+# Reading uncertainty about +-0.1 bar² and +-0.005 g/s.
+# The implied supply pressures sqrt(x + 1) are 2.40 to 6.53 bar, matching the
+# text ("from 2.4 bar to 6.5 bar (absolute)").
+dp2_bar2,mass_flow_g_per_s
+4.74,0.111
+8.52,0.190
+13.28,0.260
+18.88,0.361
+25.48,0.481
+33.09,0.676
+41.63,0.892

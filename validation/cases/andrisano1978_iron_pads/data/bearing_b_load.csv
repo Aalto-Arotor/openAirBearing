@@ -1,0 +1,21 @@
+# Bearing B (sintered iron, radius 25 mm, thickness 8 mm), supply 0.5 MPa absolute.
+# Source: Andrisano and Maggiore, Tribology International 11 (1978) 285-288,
+# Fig. 3, p. 287. Read off the plot (filled symbols, plotted at h = hm + Ra with
+# Ra = 2.8 um; the open symbols are the same points shifted to hm + Rp).
+# Reading uncertainty about +-0.3 um in clearance and +-0.01 in the ordinate;
+# the two points at 12.0 um overlap in the figure and are +-0.02.
+# h_plot_um: abscissa as plotted, measured clearance hm plus Ra = 2.8 um.
+# w_star: W / ((Ps - Po) pi Rb^2), Po = 0.1 MPa.
+h_plot_um,w_star
+8.0,0.679
+9.8,0.617
+12.0,0.559
+12.0,0.541
+14.1,0.488
+16.0,0.421
+18.7,0.361
+21.0,0.294
+23.7,0.228
+27.8,0.163
+36.5,0.107
+51.2,0.035

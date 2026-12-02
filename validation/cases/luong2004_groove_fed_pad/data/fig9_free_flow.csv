@@ -1,0 +1,24 @@
+# Luong et al., Tribology International 37 (2004) 825-832, Fig. 9, p. 829: experimental data (open circles) of the free-flow test of the pad, no counter surface.
+# Columns: normal volume flow per face area Q/A in m/s (Q at 0.1 MPa and 273 K, A the whole face of 47.5 mm diameter); the ordinate of the figure (ps^2 - pa^2)/(2 pr) * Tr/Ta in MPa, with pa = 0.1013 MPa, pr = 0.1 MPa, Tr = 273 K, Ta = 298 K.
+# Read off the plot: marker centres found by template matching in the figure image embedded in the PDF (650 pixels wide), axes calibrated on the grid lines; each reading was checked by eye over the enlarged image.
+# Estimated reading uncertainty: about +-3e-5 m/s in flow and +-0.005 MPa in the ordinate.
+q_per_area_m_per_s,pressure_function_mpa
+0.00075,0.025
+0.00132,0.055
+0.00187,0.092
+0.00273,0.141
+0.00329,0.184
+0.00433,0.248
+0.00507,0.304
+0.00603,0.370
+0.00676,0.442
+0.00788,0.522
+0.00874,0.608
+0.00996,0.702
+0.01072,0.788
+0.01212,0.900
+0.01288,0.993
+0.01428,1.115
+0.01664,1.363
+0.01889,1.626
+0.02154,1.932

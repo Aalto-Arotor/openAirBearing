@@ -1,0 +1,24 @@
+# Schenk et al., Precision Engineering 32 (2008) 319-328, Fig. 5b, p. 324: porous pad, ambient conditions, experiment (filled triangles).
+# Columns: absolute gap height h in um; stiffness s in N/um (the source differentiated a 4th-order polynomial fitted to the measured load).
+# Supply pressure 3e5 Pa above ambient, nitrogen.
+# Read off the plot: marker centres detected in an 8x rendering of the vector figure.
+# Estimated reading uncertainty: about +-0.03 um in gap and +-0.3 N/um. The 2-sigma error bars of the figure were not read.
+h_um,stiffness_n_per_um
+3.00,36
+3.53,35.9
+4.03,35.45
+4.55,34.67
+5.07,33.6
+5.50,32.63
+6.01,31.05
+6.52,29.33
+7.05,27.42
+7.47,25.73
+8.07,23.24
+8.50,21.4
+9.01,19.14
+9.53,16.9
+10.04,14.6
+10.47,12.73
+10.99,10.66
+11.50,8.66

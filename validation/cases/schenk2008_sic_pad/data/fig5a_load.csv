@@ -1,0 +1,24 @@
+# Schenk et al., Precision Engineering 32 (2008) 319-328, Fig. 5a, p. 324: porous pad, ambient conditions, experiment (filled triangles).
+# Columns: absolute gap height h in um; load capacity F in N.
+# Supply pressure 3e5 Pa above ambient, nitrogen.
+# Read off the plot: marker centres detected in an 8x rendering of the vector figure.
+# Estimated reading uncertainty: about +-0.03 um in gap and +-2 N in load. The 2-sigma error bars of the figure were not read.
+h_um,load_n
+3.01,264
+3.51,244.7
+4.01,227.2
+4.51,208.8
+5.00,194.3
+5.50,175.7
+6.00,159.9
+6.50,145.8
+7.00,129.4
+7.51,116.6
+8.00,104.5
+8.50,94.32
+9.01,83.57
+9.52,74.64
+10.01,66.21
+10.51,60.09
+11.01,53.66
+11.50,48.63
