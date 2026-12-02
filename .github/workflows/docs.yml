@@ -7,7 +7,9 @@ name: Documentation
 #   examples are run by the fast tests (tests/test_examples.py).
 # - Once a week, and by hand (Actions > Documentation > Run workflow): the
 #   full build, which runs every example for the gallery and solves every
-#   validation case for its page, and keeps the built pages.
+#   validation case for its page, and publishes the pages (GitHub Pages).
+# - When a release is published: the full build and the publishing, so that
+#   the pages are those of the release.
 
 on:
   push:
@@ -18,6 +20,8 @@ on:
     paths-ignore: [ "tests/**" ]
   schedule:
     - cron: "0 4 * * 1"  # Mondays, 04:00 UTC
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -47,11 +51,28 @@ jobs:
       if: github.event_name == 'push' || github.event_name == 'pull_request'
       run: sphinx-build -b html -W --keep-going -D plot_gallery=0 -D validation_solve=0 docs docs/_build/html
     - name: Build the documentation in full, for publishing
-      if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      if: github.event_name != 'push' && github.event_name != 'pull_request'
       run: sphinx-build -b html -W --keep-going docs docs/_build/html
-    - name: Keep the built pages
-      if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-      uses: actions/upload-artifact@v4
+    - name: Keep the built pages, for GitHub Pages
+      if: github.event_name != 'push' && github.event_name != 'pull_request'
+      uses: actions/upload-pages-artifact@v3
       with:
-        name: documentation
         path: docs/_build/html
+
+  publish:
+    # The pages of the full build, at https://aalto-arotor.github.io/openAirBearing/
+    # (Settings > Pages: source "GitHub Actions"). A run started by hand
+    # publishes only from the default branch.
+    if: github.event_name != 'push' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - name: Publish to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4

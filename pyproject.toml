@@ -39,6 +39,7 @@ gas = [
 
 [project.urls]
 Homepage = "https://github.com/Aalto-Arotor/openAirBearing"
+Documentation = "https://aalto-arotor.github.io/openAirBearing/"
 "Online demo" = "https://www.openairbearing.com"
 
 [project.scripts]
