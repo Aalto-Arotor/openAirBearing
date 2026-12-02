@@ -1,0 +1,4 @@
+/* formulas in docstrings are plain text: keep their columns readable */
+.highlight pre { line-height: 1.4; }
+.sidebar-logo { max-width: 85%; }
+table.docutils td, table.docutils th { font-size: 0.9em; }

@@ -1,0 +1,29 @@
+# Andrisano and Maggiore, Tribology International 11 (1978) 285-288, Fig. 4, p. 287: dimensionless load W* = W/((Ps - Po) pi Rb^2)
+# against the bearing number Lambda_a = 12 Rb^2 psi / (t (hm + Ra)^3), supply 0.5 MPa absolute, bearings A (filled triangles) and C (filled squares).
+# Only the filled (Lambda_a) load markers of A and C were read; each point is drawn a second time, open, at Lambda_p. Bearing B is the same
+# measurement as Fig. 3 (bearing_b_*.csv); its filled circles were used to tell B from C, which differ little in psi/t, and agree with Fig. 3.
+# The flow markers (Q*, six series crossing near Q* = 1) and a few load markers inside merged clusters could not be told apart and were not read.
+# Digitised from a 600 dpi rendering of the scanned page: marker centres read on a zoomed pixel grid; x by the ticks 0.1, 1, 10, 100 (logarithmic),
+# W* by the right-hand ticks 0, 0.25, 0.5, 0.75, 1.0, piecewise linear (the scan is not uniform: the ticks are 394 to 437 px apart).
+# Estimated reading error about 0.02 in log10(Lambda) and 0.01 in W*.
+# bearing: 1 for A, 3 for C.
+bearing,lambda_a,w_star
+1,0.275,0.029
+1,0.759,0.096
+1,1.52,0.153
+1,2.56,0.219
+1,4.46,0.288
+1,5.81,0.361
+1,9.87,0.420
+1,13.4,0.496
+1,26.7,0.555
+3,0.328,0.104
+3,1.02,0.158
+3,1.64,0.226
+3,2.52,0.288
+3,4.49,0.364
+3,10,0.490
+3,15.8,0.550
+3,19.2,0.623
+3,30.9,0.681
+3,40.9,0.809

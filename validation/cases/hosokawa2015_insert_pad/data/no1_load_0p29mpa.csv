@@ -1,0 +1,20 @@
+# Dimensionless load of bearing No. 1 (eight 6 mm inlet ports), supply 0.29 MPa gauge.
+# Source: Hosokawa, Somaya, Miyatake, Yoshimoto, J. Tribology 137 (2015) 021702,
+# Fig. 14, p. 7. Read off the plot (symbol centres found by image analysis of a
+# 500 dpi render, axes calibrated on the frame). Reading uncertainty about
+# +-0.1 um and +-0.01 in W. The symbols at the smallest clearances overlap and
+# were not read.
+# h_um: bearing clearance; w: load / (supply gauge pressure x pi r01^2).
+h_um,w
+1.26,0.704
+2.89,0.658
+4.00,0.611
+4.97,0.564
+5.90,0.518
+6.74,0.471
+7.65,0.424
+8.61,0.376
+9.69,0.330
+10.88,0.283
+12.17,0.236
+13.93,0.190

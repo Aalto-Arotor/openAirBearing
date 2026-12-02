@@ -1,0 +1,26 @@
+# Luong et al., Tribology International 37 (2004) 825-832, Fig. 12(a) and (b), p. 831: the source's 3D model (linear D'Arcy) with Beavers-Joseph slip, slip coefficient 3.9e-3, uniform gap, open squares, ps - pa = 0.55 MPa.
+# This is a calculated curve of the source, not a measurement. Its markers are at whole micrometres.
+# Columns: film thickness h in um (at the centre where the gap is parabolic); load capacity W in N; mass flow M in 1e-5 kg/s.
+# Read off the plot: marker centres found by template matching in the figure image embedded in the PDF (650 pixels wide), axes calibrated on the grid lines; each reading was checked by eye over the enlarged image.
+# The Sparrow et al. curve (grey stars) lies under these markers; the source finds the two models the same.
+# Estimated reading uncertainty: about +-3 N in load and +-0.02e-5 kg/s in flow.
+h_um,load_n,mass_flow_1e-5_kg_per_s
+2,686.8,2.019
+3,604.1,2.513
+4,507.2,3.059
+5,416.3,3.531
+6,336.6,3.884
+7,274.3,4.134
+8,224.0,4.313
+9,184.7,4.434
+10,153.4,4.524
+11,128.6,4.587
+12,108.3,4.635
+13,92.1,4.672
+14,79.2,4.699
+15,68.8,4.721
+16,59.6,4.737
+17,52.3,4.753
+18,45.8,4.766
+19,40.4,4.773
+20,35.9,4.776

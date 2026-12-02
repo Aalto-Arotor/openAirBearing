@@ -1,0 +1,18 @@
+# Measured bearing force and mass flow of the Y-12 4 x 4 in ATJ graphite test pad no. 5
+# at two film thicknesses, open (virgin) and after impregnation level "IB".
+# Source: J. E. Park, G. E. Giles, W. H. Rasnick, P. J. Steger, K/CSD/TM-7 (1978),
+# Table VII.1, report page 73, rows "Experimental". Tabulated values,
+# not read off a plot.
+# Original units: film thickness in inch (.0001 and .0004), mass flow in lbm/s (unit
+# from the list of symbols, report page 11), force in lbf. Original values:
+#   open pad ATJ5V:        4.19e-4 lbm/s, 981 lbf;   1.28e-3 lbm/s, 779 lbf
+#   impregnated ATJ5IB:    9.14e-5 lbm/s, 857.7 lbf; 2.74e-4 lbm/s, 472.6 lbf
+# Converted to SI here: 1 in = 25.4 mm, 1 lbm = 0.45359237 kg, 1 lbf = 4.4482216 N.
+# kappa_m2 is the "overall" permeability of the pad from Table VI.1, report page 62
+#: 2.5276e-11 in2 (open) and 3.8431e-12 in2 (IB), times 6.4516e-4 m2/in2.
+# impregnated: 0 = open pad, 1 = impregnated pad.
+impregnated,kappa_m2,gap_um,flow_g_per_s,load_n
+0,1.6307e-14,2.54,0.19006,4363.7
+0,1.6307e-14,10.16,0.58060,3465.2
+1,2.4794e-15,2.54,0.041458,3815.2
+1,2.4794e-15,10.16,0.12428,2102.2

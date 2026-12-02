@@ -1,87 +1,64 @@
+"""Circular thrust pad with form errors of the face
+================================================
+
+A flat pad is compared with a concave, a convex and a saddle-shaped face of
+the same 2 µm amplitude. Film thickness is the smallest gap in every case.
+The concave and convex shapes are built-in case options; the saddle shows
+how any shape function of position can be passed to a geometry builder.
+"""
+
 import matplotlib.pyplot as plt
+import numpy as np
 
-import openairbearing as ab
+from openairbearing import core
+from openairbearing.core import cases
+from openairbearing.plots import COLOURS
 
+# the series of every plot in blue, red, black and grey, in that order
+plt.rcParams["axes.prop_cycle"] = plt.cycler(color=COLOURS)
 
-def solve_case(error_type, error):
-    bearing = ab.CircularBearing(
-        xa=18e-3,
-        Qsc=5,
-        nx=40,
-        nh=50,
-        error_type=error_type,
-        error=error,
-    )
-    result = ab.solve_bearing_fem_2d(bearing)
-    result.name = f"numeric 2d ({error_type})"
-    return bearing, result
+RADIUS = 18e-3
+ERROR = 2e-6
 
 
-def plot_geometry_error_subplots(cases):
-    def _plot_case(case, *, ax):
-        _, bearing, _ = case
-        ab.plot_geometry_error(bearing, ax=ax)
-
-    fig, _ = ab.plot_subplots(
-        cases,
-        _plot_case,
-        n_cols=2,
-        title_getter=lambda case: f"Geometry error: {case[0]}",
-        figsize_per_subplot=(5.0, 4.5),
-    )
-    return fig
+def saddle(x):
+    """Zero on one diagonal pair of lobes, ERROR on the other; smallest gap 0."""
+    return 0.5 * ERROR * (1.0 + (x[0] ** 2 - x[1] ** 2) / RADIUS**2)
 
 
-def circular_geometry_error_compare():
-    error = 2.0e-6
+def make_films():
+    base = cases.CircularPad(radius=RADIUS)
+    common = dict(porous=base.porous, ps=base.ps, pa=base.pa)
+    return {
+        "flat": base.film(),
+        "concave": cases.set_path(
+            cases.set_path(base, "form_error", ERROR), "form_error_type", "quadratic"
+        ).film(),
+        "convex": cases.set_path(
+            cases.set_path(base, "form_error", -ERROR), "form_error_type", "quadratic"
+        ).film(),
+        "saddle": core.circular_pad(RADIUS, shape=saddle, **common),
+    }
 
-    specs = [
-        ("none", 0.0),
-        ("quadratic", error),
-        ("saddle", error),
-        ("tiltx", error),
-    ]
 
-    cases = []
-
-    for error_type, error in specs:
-        bearing, result = solve_case(error_type=error_type, error=error)
-        label = f"{error_type}"
-        cases.append((label, bearing, result))
-    results_list = [result for _, _, result in cases]
-    ab.assign_result_styles(results_list)
-
-    baseline_bearing = cases[0][1]
-
-    figures = []
-    figures.append(plot_geometry_error_subplots(cases))
-    fig_perf, axes = plt.subplots(2, 2, figsize=(10, 8))
-
-    ab.plot_load_capacity(
-        baseline_bearing,
-        results_list,
-        ax=axes[0, 0],
-    )
-    ab.plot_stiffness(
-        baseline_bearing,
-        results_list,
-        ax=axes[0, 1],
-    )
-    ab.plot_supply_flow_rate(
-        baseline_bearing,
-        results_list,
-        ax=axes[1, 0],
-    )
-    ab.plot_moment(
-        baseline_bearing,
-        results_list,
-        ax=axes[1, 1],
-    )
-    fig_perf.tight_layout()
-    figures.append(fig_perf)
-
+def main(n_gaps=25):
+    gaps = np.linspace(1e-6, 12e-6, n_gaps)
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4))
+    for name, film in make_films().items():
+        states = [core.solve_static(film, [h, 0.0, 0.0]) for h in gaps]
+        load = np.array([s.force("h") for s in states])
+        axes[0].plot(gaps * 1e6, load, label=name)
+        axes[1].plot(gaps * 1e6, -np.gradient(load, gaps) * 1e-6, label=name)
+        axes[2].plot(gaps * 1e6, [s.flow_normal * 6e4 for s in states], label=name)
+    for ax, label in zip(
+        axes, ["Load [N]", "Stiffness [N/µm]", "Supply flow [L/min]"], strict=True
+    ):
+        ax.set_xlabel("Smallest film thickness [µm]")
+        ax.set_ylabel(label)
+    axes[0].legend()
+    fig.tight_layout()
     plt.show()
 
 
 if __name__ == "__main__":
-    circular_geometry_error_compare()
+    main()

@@ -1,111 +1,112 @@
-
 [![PyPI Version](https://img.shields.io/pypi/v/openairbearing.svg)](https://pypi.org/project/openairbearing)
 [![Unit tests](https://github.com/Aalto-Arotor/openAirBearing/actions/workflows/unittests.yml/badge.svg)](https://github.com/Aalto-Arotor/openAirBearing/actions/workflows/unittests.yml)
 [![Test coverage](https://coveralls.io/repos/github/Aalto-Arotor/openAirBearing/badge.svg?branch=main)](https://coveralls.io/github/Aalto-Arotor/openAirBearing?branch=main)
-[![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Aalto-Arotor/openairbearing/blob/main/LICENSE)
+[![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Aalto-Arotor/openAirBearing/blob/main/LICENSE)
 
 <p align="center">
-    <img src="docs/OpenAirBearing.png" alt="OpenAirBearing logo" width="80%">
+    <img src="https://raw.githubusercontent.com/Aalto-Arotor/openAirBearing/main/docs/OpenAirBearing.png" alt="OpenAirBearing logo" width="80%">
 </p>
 
-# OpenAirBearing: Open-Source Porous Gas Bearing Analysis
-## Introduction
+# OpenAirBearing: open-source porous gas bearing analysis
 
-OpenAirBearing is a software package for modeling porous bearing performance.
-It includes analytical solutions for simplified cases, finite-element-method-based framework for complex geometries, and a browser GUI for setting input parameters and displaying results.
-The software can be used online at https://www.openairbearing.com with limited capability, and with full capability when used locally.
+OpenAirBearing calculates the static performance of externally pressurised
+gas bearings with porous restrictors. One finite-element film solver, built on
+[scikit-fem](https://github.com/kinnala/scikit-fem), covers every bearing
+geometry. Closed-form solutions for flat pads and a set of comparisons with
+published data validate the solver.
 
-Supported features include:
-- Bearing geometries:
-    - Circular, rectangular, and annular thrust bearings
-    - Infinitely long linear bearings and seals
-- Calculation of load capacity, stiffness, air consumption, tilting moment, and shear force
-- Sensitivity to air-gap variation (tilting, deformation, static shape errors)
+- **Bearings:** circular, annular and rectangular thrust pads (also infinitely
+  long), journal bearings, pad-type thrust and journal bearings, spherical
+  bearings, and a thrust bushing whose bore and thrust face are solved as one
+  connected film, with a vented or unvented corner.
+- **Results:** load, the full stiffness matrix including tilt and
+  cross-coupling, gas consumption, tilting moment, shear force, and the
+  pressure field.
+- **Motion:** a sliding counter surface for pads, and shaft speed for journal,
+  spherical and bushing films.
+- **Geometry errors:** tilt, concave, convex or any face shape given as a
+  function of position, pad taper, and bore form errors (out of roundness
+  with two or three lobes, conicity, crowning).
+- **Restrictor:** permeability and thickness that may vary over the face, a
+  surface layer of lower permeability, slip at the porous face, inertial
+  (Forchheimer) resistance, and the curvature of a porous sleeve.
+- **Gases:** air, nitrogen, hydrogen and helium as ideal gases at 20 °C, or
+  real gases with properties from CoolProp.
+- **Workbench:** a browser page for setting up bearings, sweeping any
+  quantity and comparing bearings, served locally from the package.
 
-## Mathematical modeling
+## Online demo
 
-The package provides analytical and numerical solutions of the Reynolds equation in one dimension for the most common porous gas bearing and seal geometries.
-Analytical solutions assume ideal geometry, while numerical (finite element method) solutions consider uneven gap height, uneven permeability, and slip at the porous-gap interface.
-Implements models from textbooks [1,2] and research publications [3,4].
-The numerical models use the scikit-fem package for solving the air-gap domain: https://github.com/kinnala/scikit-fem.
+The OpenAirBearing workbench is available online at
+https://www.openairbearing.com.
 
-## Installation
+## Install
 
-Python is required to use OpenAirBearing. You can install Python from the official website (https://www.python.org/).
+Python 3.12 or newer is required.
 
-OpenAirBearing can be installed using the Python package installer `pip` (https://pypi.org/project/pip/):
+    pip install "openairbearing[web]"
 
-    pip install openairbearing[ui]
-
-This includes solver, plotting, and UI dependencies. Additionally, a lightweight install without the UI is supported:
-
-    pip install openairbearing
-
-
-Alternatively, `git` can be used to clone the repository:
-    
-    git clone https://github.com/Aalto-Arotor/openAirBearing.git
-    
-This creates a folder *openairbearing* containing the OpenAirBearing source code.
+installs the solver and the web workbench. `pip install openairbearing`
+installs the solver alone.
 
 ## Quickstart
 
-OpenAirBearing user interface can be started with:
+```python
+from openairbearing import core
 
-    python openairbearing/app/app.py
+porous = core.Porous(kappa=1.5e-15, hp=4e-3)  # permeability m², thickness m
+film = core.circular_pad(18.5e-3, porous=porous, ps=0.5e6)
 
-This launches the Dash application, which can be accessed at:
+state = core.solve_static(film, [5e-6, 0.0, 0.0])  # film 5 µm, no tilt
+state.force("h")  # load, N
+core.stiffness(film, [5e-6, 0.0, 0.0])[0, 0]  # film stiffness, N/m
+```
 
-    http://127.0.0.1:8050
+The workbench is started with
 
+    python -m openairbearing.ui
 
-## Examples
+and opened at http://127.0.0.1:8050. To host it for others, see
+[docs/deploy.md](docs/deploy.md).
 
-The `examples/` folder contains numbered scripts that highlight key features.
+AI coding assistants can run simulations with OpenAirBearing by writing
+Python against its study layer. See [docs/agents.md](docs/agents.md).
 
-1. `ex00_run_app_local.py`  
-    Print local app launch options (`openairbearing`, module run, Python API).
+## Documentation
 
-2. `ex01_circular_baseline.py`  
-    Circular bearing baseline using analytic, FEM 1D, and FEM 2D solvers.
+The documentation is built from this repository: the API reference from the
+docstrings, the example gallery by running the scripts in `examples/`, and a
+page for every validation case in `validation/`.
 
-3. `ex02_circular_geometry_error_comparison.py`  
-    Circular FEM 2D comparison for geometry error modes: none, linear, quadratic, saddle, tiltx, tilty.
+    pip install --group docs -e ".[web,gas]"
+    sphinx-build -b html docs docs/_build/html
 
-4. `ex03_rectangular_velocity_comparison.py`  
-    Rectangular FEM 2D full-Reynolds comparison for sliding velocities 0, 5, and 10 m/s.
+Then open `docs/_build/html/index.html`. With uv, `uv run --group docs
+sphinx-autobuild docs docs/_build/html` rebuilds and reloads the pages while
+you edit.
 
-5. `ex04_custom_geometry_function.py`  
-    Rectangular FEM 2D comparison between default geometry and a custom geometry callback.
-
-6. `ex05_experimental_comparison.py`  
-    Compare model outputs against included experimental datasets for multiple test cases.
-
-7. `ex06_circular_tilt_sweep.py`  
-    Circular FEM 2D tilt sweep with a custom gap height function.
-
-8. `ex07_journal_geometry_error_comparison.py`  
-    Journal FEM 2D comparison for journal-specific geometry errors: none, conicity, and misalignment.
-
-Run any example from the repository root:
-
-     python examples/ex01_circular_baseline.py
+- [docs/getting-started.md](docs/getting-started.md): a first bearing, sweeps,
+  the workbench
+- [docs/agents.md](docs/agents.md): running simulations with an AI assistant
+- [examples/](examples): numbered scripts, each run with
+  `python examples/ex01_circular_baseline.py`
+- [validation/](validation): comparisons with published measurements and
+  calculations; `python -m validation` computes and prints the comparisons
 
 ## Contact
-The software is being developed at the Arotor Lab at Aalto University, Finland. The main developer is Mikael Miettinen. Jalmari Lee contributed to the finite element solutions. Tom Gustafsson supported in the use of scikit-fem.
 
-https://www.aalto.fi/en/department-of-energy-and-mechanical-engineering/aalto-arotor-lab
+The software is developed at the
+[Arotor Lab](https://www.aalto.fi/en/department-of-energy-and-mechanical-engineering/aalto-arotor-lab)
+at Aalto University, Finland. The main developer is Mikael Miettinen. Jalmari
+Lee contributed to the finite-element solutions, and Tom Gustafsson supported
+the use of scikit-fem.
 
-For any questions regarding the software, please contact mikael.miettinen@aalto.fi.
+For any questions regarding the software, please contact
+mikael.miettinen@aalto.fi.
 
 ## Acknowledgements
-This software has been developed as part of publicly funded research projects, including Business Finland projects Power Beyond (grant number 2534/31/2022) and BEST (grant number 1740/31/2025). Raine Viitala is acknowledged for his significant role in funding acquisition.
 
-### References
-[1] V. N. Constantinescu, Gas Lubrication, American Society of Mechanical Engineers, 1969. URL: https://archive.org/details/gaslubrication0000cons/
-
-[2] F. Al-Bender, Air Bearings - Theory, Design and Applications, John Wiley & Sons, 2021. doi: https://doi.org/10.1002/9781118926444
-
-[3] M. Miettinen, V. Vainio, R. Theska, R. Viitala, On the static performance of aerostatic elements, Precision Engineering 89 (2024) 1–10. doi:  https://doi.org/10.1016/j.precisioneng.2024.05.017.
-
-[4] M. Miettinen, V. Vainio, R. Viitala, Aerostatic porous annular thrust bearings as seals, Tribology International 200 (2024) 110073. doi: https://doi.org/10.1016/j.triboint.2024.110073.
+This software has been developed as part of publicly funded research
+projects, including Business Finland projects Power Beyond (grant number
+2534/31/2022) and BEST (grant number 1740/31/2025). Raine Viitala is
+acknowledged for his significant role in funding acquisition.

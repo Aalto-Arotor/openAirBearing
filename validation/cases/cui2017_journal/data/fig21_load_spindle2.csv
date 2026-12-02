@@ -1,0 +1,45 @@
+# Cui, Wang, Yue, Huang, Wang 2017, Fig. 21, p. 259: measured
+# load capacity vs eccentricity ratio, spindle II, "y orientation", 5 bar gauge.
+# READ OFF THE PLOT: the figure is vector graphics; the centres of the 36
+# "Experiment data" markers were taken from the PDF drawing commands and scaled
+# with the plot frame and tick marks (0-0.5, 0-140 N). Reading uncertainty
+# about +-0.3 N and +-0.001 in eccentricity ratio. The source gives no
+# measurement uncertainty; the load cells resolve 0.1 N and the displacement
+# sensors 10 nm (p. 248).
+ecc_ratio,load_n
+0.0996,23.62
+0.1109,26.17
+0.1222,28.72
+0.1335,31.70
+0.1447,35.10
+0.1568,38.50
+0.1681,41.91
+0.1793,45.31
+0.1906,48.72
+0.2019,51.70
+0.2139,53.83
+0.2252,56.38
+0.2365,58.93
+0.2477,61.49
+0.2590,64.04
+0.2711,67.02
+0.2823,70.00
+0.2936,72.98
+0.3049,75.96
+0.3162,78.09
+0.3282,80.64
+0.3395,83.19
+0.3508,86.17
+0.3620,89.57
+0.3733,93.40
+0.3853,97.24
+0.3966,101.06
+0.4079,104.90
+0.4192,107.88
+0.4305,111.28
+0.4425,113.83
+0.4538,116.81
+0.4650,119.36
+0.4763,122.33
+0.4876,124.90
+0.4996,127.87

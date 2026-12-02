@@ -1,0 +1,12 @@
+# San Andres, Yang, Devitt 2021, Table 2, p. 16: stiffness from the authors'
+# analytical solution, shaft centred, c = 0.010 mm, supply 2-8 bar absolute.
+# Tabulated; MN/m, given to three digits (two at 2 bar).
+# ks: aerostatic stiffness at 0 rpm. kxx, kxy: direct and cross-coupled
+# static stiffness at 25 000 rpm (the reference's values at zero whirl
+# frequency: the text above the table defines K_Omega = sqrt(kxx² + kxy²)
+# "at ... a zero whirl frequency").
+ps_bar,ks_mn_per_m,kxx_mn_per_m,kxy_mn_per_m
+2,43,156,41
+4,116,271,96
+6,184,354,155
+8,250,418,201

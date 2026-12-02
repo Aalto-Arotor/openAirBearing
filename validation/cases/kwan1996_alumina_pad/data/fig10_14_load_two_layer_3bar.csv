@@ -1,0 +1,26 @@
+# Kwan, PhD thesis, Cranfield University, 1996, Fig. 10.14, p. 180: two-layered pad, static load against bearing gap as measured.
+# Series: 3 bar gauge supply (filled circles).
+# Columns: bearing gap as measured in um (before the 1.4 um debris correction of thesis p. 184); total bearing load in N.
+# Read off the plot: marker centres detected in a rendering of the scanned page; points up to 12.5 um.
+# Estimated reading uncertainty: about +-0.15 um in gap and +-3 N in load; a few overlapping markers are merged into one point.
+gap_um,load_n
+-0.02,301.5
+0.42,278.8
+0.92,258.9
+1.51,238.8
+1.86,218.8
+2.73,200.8
+3.30,172.8
+3.77,159.4
+4.11,150.7
+4.57,139.1
+4.99,127.8
+5.45,118.6
+5.88,110.2
+6.31,98.4
+7.00,89.9
+7.75,76.2
+8.92,60.7
+9.97,49.7
+10.93,41.0
+11.89,34.2

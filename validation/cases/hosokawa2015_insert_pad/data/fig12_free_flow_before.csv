@@ -1,0 +1,17 @@
+# Total volume flow through the inlet ports with a free bearing face, before
+# grinding, over supply gauge pressure: No. 1 filled circles. Fig. 12, p. 6.
+# Source: Hosokawa et al., J. Tribology 137 (2015) 021702,
+# doi:10.1115/1.4028999.
+# Digitised from the raster image: centres of the filled markers after an
+# image opening, scaled by the frame (0 to 0.6 MPa) and the ticks (1 to
+# 15 L/min); reading error about 0.005 MPa and 0.05 L/min. The filled
+# triangles of No. 2 lie under these circles at every pressure (a tip shows
+# at 0.5 MPa only), so No. 2 has the same flows within a marker size, and
+# these points are used for both bearings.
+psg_mpa,q_lpm
+0.0994,0.9812
+0.1992,2.5559
+0.2994,4.7714
+0.3993,7.6325
+0.4995,11.1420
+0.5993,15.2171

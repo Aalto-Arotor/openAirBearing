@@ -1,0 +1,17 @@
+# New Way 40 mm flat round porous pad: stiffness against film thickness,
+# supply 0.6 MPa gauge.
+# Source: M. Miettinen, V. Vainio, R. Theska, R. Viitala, On the static
+# performance of aerostatic elements, Precision Engineering 89 (2024) 1-10,
+# doi:10.1016/j.precisioneng.2024.05.017, Fig. 5. The authors' measured
+# data, not digitised.
+# h_um: film thickness in um; k_n_per_um: stiffness in N/um.
+h_um,k_n_per_um
+11.604,18.309
+9.553,27.181
+8.085,35.781
+6.944,44.182
+5.992,50.765
+5.145,55.557
+4.352,57.451
+3.565,56.977
+2.746,53.617

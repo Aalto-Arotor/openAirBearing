@@ -1,0 +1,38 @@
+# Sample 'Q lapped': bearing load and air flow against air gap at 6 bar supply.
+# Fig. 11 (load) and Fig. 12 (flow), p. 184.
+# Source: V. Vainio et al., Precision Engineering 84 (2023) 177-190,
+# doi:10.1016/j.precisioneng.2023.06.014.
+# Read off the figure: the figures are vector graphics in the PDF and the values are
+# the centres of the plotted markers taken from the drawing commands, so the reading
+# error is about 0.1 % of the axis range (0.02 um, 1 N, 0.005 L/min, 0.1 N/um). This is
+# the precision of the reading only; the instrument accuracies are in Table 1 (p. 181).
+# Units are those of the figure (already SI-based); pressures are gauge.
+# The gap is the mean of three length gauges minus the deflection of the set-up
+# measured without supply pressure, i.e. it is zero at contact of the unpressurised pad.
+gap_um,load_n,flow_lpm
+16.462,20.1,2.793
+10.910,54.6,2.717
+9.231,84.9,2.647
+8.061,114.6,2.564
+7.058,146.4,2.462
+6.138,180.4,2.349
+5.312,214.1,2.223
+4.608,245.3,2.091
+3.950,277.2,1.961
+3.508,303.9,1.892
+3.082,329.7,1.816
+2.658,357.3,1.741
+2.275,383.7,1.672
+1.835,416.9,1.597
+1.530,446.3,1.551
+1.321,470.5,1.509
+1.074,501.6,1.474
+0.899,531.3,1.453
+0.771,560.0,1.433
+0.668,589.0,1.420
+0.585,619.3,1.413
+0.526,649.2,1.406
+0.484,678.9,1.400
+0.454,708.4,1.395
+0.431,737.6,1.393
+0.412,767.6,1.386

@@ -1,0 +1,33 @@
+# The source's own numerical solution for the load of the design example
+# (see fig12_load_design.csv), at Ps/Pa = 3.0 and 7.7: the two curves of
+# Fig. 12, p. 816; the upper one is 7.7.
+# Digitised from the raster scan: the centre of the dark run of each curve in the
+# pixel column at the bearing number, where no grid line, marker or label covers
+# it. Reading error about 0.01. Above 70 the two curves merge.
+ps_ratio,bearing_number,load
+3.0,1,0.148
+3.0,1.5,0.196
+3.0,2,0.244
+3.0,3,0.310
+3.0,4,0.360
+3.0,7,0.458
+3.0,10,0.506
+3.0,15,0.580
+3.0,20,0.627
+3.0,30,0.683
+3.0,40,0.717
+3.0,50,0.740
+3.0,70,0.769
+7.7,1,0.224
+7.7,1.5,0.277
+7.7,2,0.325
+7.7,3,0.391
+7.7,4,0.439
+7.7,7,0.527
+7.7,10,0.580
+7.7,15,0.629
+7.7,20,0.666
+7.7,30,0.707
+7.7,40,0.734
+7.7,50,0.753
+7.7,70,0.777

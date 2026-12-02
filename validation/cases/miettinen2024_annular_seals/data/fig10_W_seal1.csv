@@ -1,0 +1,34 @@
+# Seal 1: load W = w / (A pa) against the feeding number beta, at supply
+# pressure ratio 6.92 and chamber pressure ratio 1. Fig. 10, p. 8.
+# Source: M. Miettinen, V. Vainio, R. Viitala, Tribology International 200
+# (2024) 110073, doi:10.1016/j.triboint.2024.110073.
+# Digitised: the figure is vector graphics in the PDF and the values are the
+# centres of the plotted markers taken from the drawing commands, scaled by
+# the axis ticks. Reading error about 0.1 % of the axis range.
+beta,w
+0.4244,0.4603
+0.6061,0.6336
+0.8168,0.8084
+1.0648,0.9827
+1.3387,1.1542
+1.6747,1.3316
+2.0425,1.5085
+2.4883,1.6855
+2.9793,1.8589
+3.5885,2.0341
+4.2110,2.2073
+5.0279,2.3809
+5.9407,2.5534
+7.0559,2.7263
+8.3749,2.9000
+9.9312,3.0702
+11.7667,3.2411
+14.2549,3.4125
+17.4948,3.5820
+21.4740,3.7519
+27.0538,3.9205
+34.2794,4.0907
+43.9937,4.2577
+58.9340,4.4248
+81.3055,4.5945
+119.6246,4.7586

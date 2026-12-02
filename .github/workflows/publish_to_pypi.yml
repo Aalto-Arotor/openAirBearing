@@ -17,6 +17,12 @@ jobs:
       with:
         python-version: "3.x"
 
+    - name: Check that the release tag is the package version
+      # a release tagged v1.0.0 publishes only if openairbearing.__version__ is 1.0.0
+      run: |
+        version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' openairbearing/__init__.py)
+        test -n "$version" && test "${GITHUB_REF_NAME#v}" = "$version"
+
     - name: Install build dependency
       run: python -m pip install --upgrade pip build
 

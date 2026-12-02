@@ -1,0 +1,24 @@
+# Measured dimensionless flow of the design example (see fig12_load_design.csv)
+# at supply pressure ratios Ps/Pa = 2.33 (triangles), 3.0 (circles) and 7.67
+# (squares), normalised by the free flow of the fully fed pad.
+# Source: Gargiulo and Gilmour (1968), Fig. 13, p. 817.
+# Digitised as fig12_load_design.csv (frame calibration, marker centroids
+# with the grid lines left out, checked over the scan). Reading error about
+# 2 % in the bearing number and 0.005 in the flow.
+# flow = 2 G mu R T H / (pi Ro^2 kz (Ps^2 - Pa^2)).
+ps_ratio,bearing_number,flow
+2.33,5.96,0.432
+2.33,6.79,0.426
+2.33,10.2,0.379
+2.33,15.8,0.328
+2.33,28.0,0.284
+2.33,49.7,0.231
+3.0,4.13,0.528
+3.0,7.33,0.461
+3.0,12.5,0.368
+3.0,21.8,0.325
+3.0,46.9,0.250
+7.67,7.41,0.401
+7.67,23.7,0.281
+7.67,51.4,0.229
+7.67,79.5,0.211

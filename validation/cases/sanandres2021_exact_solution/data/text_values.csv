@@ -1,0 +1,14 @@
+# San Andres, Yang, Devitt 2021, single numbers quoted in the text from the
+# authors' analytical solution. Not read off plots.
+# id 1: limit mass flow at large clearance, 6 bar, g/s (p. 10: 0.73 g/s).
+# id 2: mass flow / limit mass flow at c = 0.010 mm (p. 10: 0.37; said to
+#       hold independent of supply pressure, evaluated here at 6 bar).
+# id 3: aerostatic stiffness at 5.15 bar, c = 0.010 mm, MN/m (p. 13: 155.5).
+# id 4: flow at 5.15 bar, c = 0.010 mm, litres per minute at standard
+#       conditions (p. 13: 9.86; converted here with the paper's air
+#       density 1.2 kg/m³, Table 1).
+id,value
+1,0.73
+2,0.37
+3,155.5
+4,9.86

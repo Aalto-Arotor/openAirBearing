@@ -1,16 +1,16 @@
 [build-system]
-requires = ["setuptools>=42", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "openairbearing"
 dynamic = ["version"]
-description = "A Python package for externally pressurized air bearing analysis."
+description = "Static analysis of externally pressurised porous gas bearings."
 readme = "README.md"
-license = "MIT"
-license-files = ["LICENSE"]
+license = "MIT AND OFL-1.1"
+license-files = ["LICENSE", "openairbearing/ui/web/fonts/OFL.txt"]
 authors = [
-    { name = "Mikael Miettinen", email = "mikael.miettinen@iki.fi" },
+    { name = "Mikael Miettinen", email = "mikael.miettinen@aalto.fi" },
 ]
 requires-python = ">=3.12"
 classifiers = [
@@ -18,23 +18,23 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "dash>=2.18.2,<3.0.0",
-    "jax>=0.6.2",
     "matplotlib>=3.8.0,<4.0.0",
     "numpy>=2.2.3,<3.0.0",
-    "plotly>=6.0.0,<7.0.0",
     "scikit-fem>=12.0.1",
     "scipy>=1.7.0,<2.0.0",
 ]
 
 [project.optional-dependencies]
-ui = [
-    "dash>=2.18.2,<3.0.0",
+web = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    # only for the plotly.min.js it ships, which the workbench page loads
     "plotly>=6.0.0,<7.0.0",
-    "celery[redis]>=5.4.0,<6.0.0",
-    "diskcache>=5.6.3,<6.0.0",
-    "multiprocess>=0.70.0",
-    "psutil>=5.9.0",
+    # gas temperature and real-gas properties offered in the forms
+    "CoolProp>=6.6",
+]
+gas = [
+    "CoolProp>=6.6",
 ]
 
 [project.urls]
@@ -42,22 +42,50 @@ Homepage = "https://github.com/Aalto-Arotor/openAirBearing"
 "Online demo" = "https://www.openairbearing.com"
 
 [project.scripts]
-openairbearing = "openairbearing.app.app:main"
+openairbearing = "openairbearing.ui.__main__:main"
 
 # --- Setuptools specific configuration ---
 [tool.setuptools.packages.find]
-exclude = ["examples*", "tests*"]
+include = ["openairbearing*"]
 
 [tool.setuptools.dynamic]
 version = {attr = "openairbearing.__version__"}
 
 [tool.setuptools.package-data]
-"openairbearing.app" = ["assets/*"]
+"openairbearing.ui" = ["web/*", "web/fonts/*"]
 
 [dependency-groups]
 dev = [
     "ruff>=0.15.5",
     "pytest>=9.0.2",
+    "httpx>=0.27",
+    "playwright>=1.45",
+    "pytest-xdist>=3.6",
+    "pytest-timeout>=2.3",
+]
+docs = [
+    "sphinx>=8.0",
+    "myst-parser>=4.0",
+    "sphinx-gallery>=0.18",
+    "furo>=2024.8.6",
+    "sphinx-autobuild>=2024.10.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]  # the validation cases are a top-level folder, not part of the package
+# Three tiers. Plain ``pytest`` runs the fast one; ``pytest -m slow`` the long
+# unit tests; ``pytest -m validation`` the comparisons with published data;
+# ``pytest -m "slow or validation"`` both, and ``pytest -m ""`` everything.
+# An -m on the command line replaces this one.
+addopts = "-m 'not slow and not validation'"
+# A test that hangs fails with the stacks of its threads instead of holding
+# the run for hours. The longest test recorded so far (an example run in the
+# slow tier, on a shared machine) took about a fifth of this.
+timeout = 1800
+markers = [
+    "slow: unit tests that take more than about ten seconds each",
+    "validation: comparisons with published data",
 ]
 
 [tool.ruff]

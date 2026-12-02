@@ -1,0 +1,25 @@
+# Heidler 2015, Abb. 3.16, p. 85: gas consumption over supply
+# pressure, bushings A, B, C (combination 1, 2, 3), at 100 and 1 kPa ambient.
+# Standard litres per minute (DIN 1343). The reference does not state the gap
+# of these points; the flow hardly changes with the gap (Abb. C.3, p. 84).
+# Digitised: the figure is vector graphics; marker centres from the PDF
+# drawing commands, scaled by the tick labels (reading error about 0.01).
+combination,pk_kpa,ps_kpa,flow_ln_per_min
+1,100,300,1.720
+1,100,400,3.098
+1,100,500,5.106
+1,1,300,1.904
+1,1,400,3.420
+1,1,500,5.382
+2,100,300,2.147
+2,100,400,3.856
+2,100,500,6.200
+2,1,300,2.382
+2,1,400,4.096
+2,1,500,6.406
+3,100,300,3.020
+3,100,400,5.506
+3,100,500,8.658
+3,1,300,3.402
+3,1,400,5.869
+3,1,500,8.943

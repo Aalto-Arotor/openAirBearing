@@ -1,3 +1,10 @@
+# New Way 40 mm flat round porous pad: load against film thickness,
+# supply 0.6 MPa gauge.
+# Source: M. Miettinen, V. Vainio, R. Theska, R. Viitala, On the static
+# performance of aerostatic elements, Precision Engineering 89 (2024) 1-10,
+# doi:10.1016/j.precisioneng.2024.05.017, Fig. 5. The authors' measured
+# data, not digitised.
+# h_um: film thickness in um; w_n: load in N.
 h_um,w_n
 12.819,120.443
 10.388,164.951

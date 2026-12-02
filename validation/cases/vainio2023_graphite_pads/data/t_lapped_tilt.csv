@@ -1,0 +1,36 @@
+# Sample 'T lapped': slant angle of the pad against air gap at 6 bar supply.
+# Fig. 15, p. 185. Not compared with the model.
+# Source: V. Vainio et al., Precision Engineering 84 (2023) 177-190,
+# doi:10.1016/j.precisioneng.2023.06.014.
+# Read off the figure: the figures are vector graphics in the PDF and the values are
+# the centres of the plotted markers taken from the drawing commands, so the reading
+# error is about 0.1 % of the axis range (0.02 um, 1 N, 0.005 L/min, 0.1 N/um, 0.0001 deg). This is
+# the precision of the reading only; the instrument accuracies are in Table 1 (p. 181).
+# Units are those of the figure (already SI-based); pressures are gauge.
+gap_um,angle_deg
+17.533,0.0123
+10.836,-0.0041
+10.109,0.0039
+9.027,-0.0046
+8.045,-0.0052
+7.133,-0.0056
+6.339,-0.0060
+5.575,-0.0063
+4.840,-0.0066
+4.416,-0.0067
+4.011,-0.0069
+3.603,-0.0069
+3.098,-0.0070
+2.592,-0.0071
+2.287,-0.0072
+2.078,-0.0073
+1.726,-0.0074
+1.470,-0.0074
+1.274,-0.0075
+1.113,-0.0076
+0.999,-0.0076
+0.920,-0.0076
+0.863,-0.0077
+0.815,-0.0077
+0.778,-0.0077
+0.743,-0.0077

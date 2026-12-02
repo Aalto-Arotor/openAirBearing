@@ -1,0 +1,30 @@
+# Flow through the bare open pad ATJ5V (no runner, the face at ambient) per quadrant of
+# the face, over supply pressure.
+# Source: J. E. Park et al., K/CSD/TM-7 (1978), Fig. VI.2, report page 61:
+# triangles quadrant 1, open squares 2, open circles 3, filled circles 4, and the
+# reference's least-squares line. The axis reads CUFT/MIN, taken here as cubic feet of free
+# air per minute.
+# Read off the scanned figure (4x rendering): from 5 to 15 psig the four markers of a
+# pressure overlap into one blob and its centre is read (quadrant "0" below, all four);
+# from 15 psig on the quadrant 1 triangle stands above the others and is read on its own,
+# and the centre of the other three, which still overlap, is read as a second point
+# (quadrant 2 to 4, "2" below). At 30 psig the lowest marker of the three lies apart and
+# is read as a third point (quadrant "4"). Calibration from the grid lines, 0.02 cfm and
+# 5 psig apart. Reading uncertainty about 0.002 cfm and 0.3 psi. The point at 0 psig is 0.
+# Original units psig and cfm, converted: 1 psi = 6.894757 kPa, 1 cfm = 28.3168 L/min.
+# quadrant: 0 = the centre of all four, 1 = quadrant 1, 2 = the centre of quadrants 2 to
+# 4, 4 = the lowest marker of quadrants 2 to 4.
+supply_kpa_gauge,quadrant,flow_lpm
+34.47,0,0.227
+68.95,0,0.447
+103.42,1,0.813
+103.42,2,0.722
+137.90,1,1.161
+137.90,2,1.031
+206.84,1,2.118
+206.84,2,1.926
+206.84,4,1.818
+275.79,1,3.109
+275.79,2,2.866
+344.74,1,4.106
+344.74,2,3.746

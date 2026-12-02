@@ -1,0 +1,13 @@
+# Mori, Yabe, Shibayama, J. Basic Eng. 87 (1965) 622-630, Fig. 9, p. 628: face pressure (p - pa)/(ps - pa) with the pad in contact (h = 0), plate with h' = 39 um (III), pa = 1.00 kg/cm2, ps = 1.05, 1.50, 2.00, 2.44 and 3.15 kg/cm2 absolute.
+# The five markers at each radius overlap on the raster scan (200 dpi) and cannot be told apart reliably: the highest and the lowest marker centre of each cluster were placed by hand on a 7x view. The authors state that the profiles hardly change with supply pressure; where it can be seen, the lowest marker is the filled one (3.15 kg/cm2) and the highest the open one (1.05 kg/cm2).
+# Axes calibrated on the grid lines. Estimated reading error +-0.01 in r/b and +-0.01 in the pressure ratio.
+# Columns: r/b (b = 30 mm); highest and lowest (p - pa)/(ps - pa) of the cluster.
+r_over_b,ratio_high,ratio_low
+0.008,0.661,0.611
+0.073,0.626,0.577
+0.170,0.556,0.524
+0.207,0.510,0.498
+0.338,0.361,0.328
+0.503,0.230,0.195
+0.669,0.146,0.116
+0.831,0.049,0.046

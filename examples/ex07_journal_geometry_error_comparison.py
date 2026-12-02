@@ -1,96 +1,74 @@
-"""Example 07 -- Journal bearing geometry error comparison.
+"""Journal bearing with form errors of the bore
+============================================
 
-Demonstrates the journal bearing FEM 2D solver with several geometry error modes.
-The structure mirrors the circular geometry comparison example, but uses
-JournalBearing and a journal-style geometry domain.
+A round bore is compared with a two-lobed (oval) and a three-lobed bore and
+with a conical one, all of 2 µm amplitude. The shaft is moved along x and the
+restoring force and supply flow are plotted against eccentricity.
 """
 
 import matplotlib.pyplot as plt
+import numpy as np
 
-import openairbearing as ab
+from openairbearing import core
+from openairbearing.plots import COLOURS
 
+# the series of every plot in blue, red, black and grey, in that order
+plt.rcParams["axes.prop_cycle"] = plt.cycler(color=COLOURS)
 
-def solve_case(error_type, error):
-    bearing = ab.JournalBearing(
-        bore_diameter=50.020e-3,
-        shaft_diameter=49.990e-3,
-        eccentricity=4.0e-6,
-        Qsc=11,
-        nx=40,
-        ny=50,
-        error_type=error_type,
-        error=error,
-    )
-    result = ab.solve_bearing_fem_2d(bearing)
-    result.name = f"numeric 2d ({error_type})"
-    return bearing, result
-
-
-def plot_geometry_error_subplots(cases):
-    def _plot_case(case, *, ax):
-        _, bearing, _ = case
-        ab.plot_geometry_error(bearing, ax=ax)
-
-    fig, _ = ab.plot_subplots(
-        cases,
-        _plot_case,
-        n_cols=2,
-        title_getter=lambda case: f"Geometry error: {case[0]}",
-        figsize_per_subplot=(5.0, 4.5),
-    )
-    return fig
+RADIUS = 25e-3
+LENGTH = 89e-3
+CLEARANCE = 15e-6  # radial, at the tightest point of the bore
+ERROR = 2e-6
+PS = 0.6e6 + 101325.0
+# 11 L/min of free air through the bare bushing
+# (the sleeve is a cylindrical shell: the same wall as the bearing model uses)
+POROUS = core.Porous.from_free_flow(
+    11.0 / 6e4,
+    area=2 * np.pi * RADIUS * LENGTH,
+    p_supply=PS,
+    hp=4.5e-3,
+    radius=RADIUS,
+    wall="outside",
+)
 
 
-def journal_geometry_error_compare():
-    error = 2.0e-6
+def lobes(n):
+    """Bore radius error with n lobes: 0 at the tight spots, ERROR between them."""
+    return lambda x: 0.5 * ERROR * (1.0 - np.cos(n * x[0] / RADIUS))
 
-    specs = [
-        ("none", 0.0),
-        ("conicity", error),
-        ("misalignment", error),
-    ]
 
-    cases = []
+def cone(x):
+    """Bore opening linearly from one end to the other."""
+    return ERROR * (x[1] / LENGTH + 0.5)
 
-    for error_type, error in specs:
-        bearing, result = solve_case(error_type=error_type, error=error)
-        label = f"{error_type}"
-        cases.append((label, bearing, result))
 
-    results_list = [result for _, _, result in cases]
-    ab.assign_result_styles(results_list)
+SHAPES = {"round": None, "oval": lobes(2), "three lobes": lobes(3), "conical": cone}
 
-    baseline_bearing = cases[0][1]
 
-    figures = []
-    figures.append(plot_geometry_error_subplots(cases))
-    fig_perf, axes = plt.subplots(2, 2, figsize=(10, 8))
-
-    ab.plot_load_capacity(
-        baseline_bearing,
-        results_list,
-        ax=axes[0, 0],
-    )
-    ab.plot_stiffness(
-        baseline_bearing,
-        results_list,
-        ax=axes[0, 1],
-    )
-    ab.plot_supply_flow_rate(
-        baseline_bearing,
-        results_list,
-        ax=axes[1, 0],
-    )
-    ab.plot_moment(
-        baseline_bearing,
-        results_list,
-        ax=axes[1, 1],
-    )
-    fig_perf.tight_layout()
-    figures.append(fig_perf)
-
+def main(n_points=13):
+    eccentricity = np.linspace(0.0, 0.8 * CLEARANCE, n_points)
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4))
+    for name, shape in SHAPES.items():
+        film = core.journal(
+            RADIUS, LENGTH, CLEARANCE, porous=POROUS, ps=PS, shape=shape
+        )
+        states = [core.solve_static(film, [e, 0.0, 0.0, 0.0]) for e in eccentricity]
+        force = np.array([-s.force("x") for s in states])
+        um = eccentricity * 1e6
+        axes[0].plot(um, force, label=name)
+        axes[1].plot(um, np.gradient(force, eccentricity) * 1e-6, label=name)
+        axes[2].plot(um, [s.flow_normal * 6e4 for s in states], label=name)
+    for ax, label in zip(
+        axes,
+        ["Restoring force [N]", "Radial stiffness [N/µm]", "Supply flow [L/min]"],
+        strict=True,
+    ):
+        ax.set_xlabel("Shaft displacement along x [µm]")
+        ax.set_ylabel(label)
+    axes[0].legend()
+    fig.tight_layout()
     plt.show()
 
 
 if __name__ == "__main__":
-    journal_geometry_error_compare()
+    main()

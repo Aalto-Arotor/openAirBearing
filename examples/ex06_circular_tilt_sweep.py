@@ -1,165 +1,48 @@
-"""Example 06 -- Circular bearing tilt sweep with custom gap height function.
+"""Tilt of a circular thrust pad at constant film thickness at the centre
+======================================================================
 
-Demonstrates the h_func_2d mechanism: instead of sweeping air-gap height,
-we keep a constant 5 um gap and sweep the tilt angle of the bearing surface.
-
-    h(x, y, i) = h0 + tilt_angles[i] * x + geom(x, y)
-
-The tilt is about the y-axis so the gap varies linearly with the
-x-coordinate of the circular mesh.
+The runner is tilted about the x axis until the gap at the rim has closed to
+1 µm. Tilt is an ordinary position coordinate, so its restoring moment and
+tilt stiffness come out of the same solve as the load.
 """
 
 import matplotlib.pyplot as plt
 import numpy as np
 
-import openairbearing as ab
+from openairbearing import core
+from openairbearing.plots import COLOURS
+
+# the series of every plot in blue, red, black and grey, in that order
+plt.rcParams["axes.prop_cycle"] = plt.cycler(color=COLOURS)
+
+RADIUS = 37e-3 / 2
+H0 = 5e-6
 
 
-def urad_to_deg(x):
-    return np.degrees(x) * 1e-6
-
-
-def deg_to_urad(x):
-    return np.radians(x) * 1e6
-
-
-def tilt_sweep_example():
-    h0 = 5e-6  # constant mean gap height
-    n_tilt = 200
-    xa = 37e-3 / 2
-    alpha_max = np.asin(4e-6 / xa)
-    tilt_angles = np.linspace(-alpha_max, alpha_max, n_tilt)
-
-    bearing = ab.CircularBearing(
-        xa=xa,
-        nh=n_tilt,
-        h=tilt_angles,
-        ha=h0,
-        error_type="none",
-        error=0,
+def main(n_tilt=41):
+    film = core.circular_pad(
+        RADIUS, porous=core.Porous(kappa=1e-15, hp=4.5e-3), ps=0.7e6
     )
+    tilt_max = (H0 - 1e-6) / RADIUS
+    tilts = np.linspace(-tilt_max, tilt_max, n_tilt)
+    states = [core.solve_static(film, [H0, rx, 0.0]) for rx in tilts]
+    moment = np.array([s.force("rx") for s in states])
 
-    # attach tilt schedule to the bearing instance
-    bearing.h0 = h0
-    bearing.tilt_angles = tilt_angles
-
-    # custom gap height: h = h0 + tilt * x + geom
-    def h_func_tilt(x, y, i):
-        h_base = bearing.ha
-        h_tilt = np.sin(bearing.h[i]) * x
-        h_geom = bearing.geom_func_2d(bearing=bearing, x=x, y=y)
-        return h_base + h_tilt + h_geom
-
-    bearing.h_func_2d = h_func_tilt
-
-    result = ab.solve_bearing_fem_2d(bearing)
-    gaps = []
-    for i in bearing.h_iter:
-        gaps.append(
-            bearing.h_func_2d(
-                x=bearing.fem_2d.basis.doflocs[0],
-                y=bearing.fem_2d.basis.doflocs[1],
-                i=i,
-            )
-        )
-
-    # -- plotting ---------------------------------------------------------
-    tilt_urad = tilt_angles * 1e6  # micro-radians for display
-
-    fig, axes = plt.subplots(2, 2, figsize=(10, 8))
-
-    # load capacity
-    axes[0, 0].plot(tilt_urad, result.w, "r")
-    axes[0, 0].set_xlabel("Tilt angle (μrad)")
-    axes[0, 0].set_ylabel("Load capacity (N)")
-
-    # stiffness (dW / d_alpha)
-    dMda = (
-        -np.gradient(
-            result.moment[:, 0],
-        )
-        / np.gradient(bearing.h)
-        * 1e-6
-    )
-    axes[0, 1].plot(tilt_urad, dMda, "r")
-    axes[0, 1].set_xlabel("Tilt angle (μrad)")
-    axes[0, 1].set_ylabel("Tilt stiffness (N/μrad)")
-
-    # ambient flow
-    axes[1, 0].plot(tilt_urad, result.qa, "r")
-    axes[1, 0].set_xlabel("Tilt angle (μrad)")
-    axes[1, 0].set_ylabel("Ambient flow (L/min)")
-
-    # moment components
-    axes[1, 1].plot(tilt_urad, result.moment[:, 0], "b", label="Mx")
-    axes[1, 1].plot(tilt_urad, result.moment[:, 1], "r", label="My")
-    axes[1, 1].set_xlabel("Tilt angle (μrad)")
-    axes[1, 1].set_ylabel("Moment (N m)")
-    axes[1, 1].legend()
-
-    for ax in axes.ravel():
-        ax_deg = ax.secondary_xaxis("top", functions=(urad_to_deg, deg_to_urad))
-        ax_deg.set_xlabel("Tilt angle (deg)")
-
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4))
+    urad = tilts * 1e6
+    axes[0].plot(urad, [s.force("h") for s in states])
+    axes[0].set_ylabel("Load [N]")
+    axes[1].plot(urad, moment)
+    axes[1].set_ylabel("Restoring moment [N·m]")
+    axes[2].plot(urad, -np.gradient(moment, tilts) * 1e-3)
+    axes[2].set_ylabel("Tilt stiffness [N·m/mrad]")
+    for ax in axes:
+        ax.set_xlabel("Tilt about x [µrad]")
+    rim = (H0 - tilt_max * RADIUS) * 1e6
+    axes[0].set_title(f"Gap at the rim closes to {rim:.0f} µm at full tilt")
     fig.tight_layout()
-
-    # pressure contours: zero tilt vs max tilt
-    fig2, axes2 = plt.subplots(2, 2, figsize=(12, 5))
-    surf = axes2[0, 0].tricontourf(
-        bearing.fem_2d.basis.doflocs[0] * 1e3,
-        bearing.fem_2d.basis.doflocs[1] * 1e3,
-        result.p_2d[0] * 1e-6,
-        levels=30,
-        cmap="jet",
-    )
-    axes2[0, 0].set_aspect("equal")
-    axes2[0, 0].set_xlabel("x (mm)")
-    axes2[0, 0].set_ylabel("y (mm)")
-    fig2.colorbar(surf, ax=axes2[0, 0], pad=0.1, shrink=0.7, label="p (MPa)")
-
-    surf = axes2[0, 1].tricontourf(
-        bearing.fem_2d.basis.doflocs[0] * 1e3,
-        bearing.fem_2d.basis.doflocs[1] * 1e3,
-        result.p_2d[-1] * 1e-6,
-        levels=30,
-        cmap="jet",
-    )
-    axes2[0, 1].set_aspect("equal")
-    axes2[0, 1].set_xlabel("x (mm)")
-    axes2[0, 1].set_ylabel("y (mm)")
-    fig2.colorbar(surf, ax=axes2[0, 1], pad=0.1, shrink=0.7, label="p (MPa)")
-
-    surf = axes2[1, 0].tricontourf(
-        bearing.fem_2d.basis.doflocs[0] * 1e3,
-        bearing.fem_2d.basis.doflocs[1] * 1e3,
-        gaps[0] * 1e6,
-        levels=30,
-        cmap="jet",
-    )
-    axes2[1, 0].set_aspect("equal")
-    axes2[1, 0].set_xlabel("x (mm)")
-    axes2[1, 0].set_ylabel("y (mm)")
-    fig2.colorbar(surf, ax=axes2[1, 0], pad=0.1, shrink=0.7, label="h (μm)")
-
-    surf = axes2[1, 1].tricontourf(
-        bearing.fem_2d.basis.doflocs[0] * 1e3,
-        bearing.fem_2d.basis.doflocs[1] * 1e3,
-        gaps[-1] * 1e6,
-        levels=30,
-        cmap="jet",
-    )
-    axes2[1, 1].set_aspect("equal")
-    axes2[1, 1].set_xlabel("x (mm)")
-    axes2[1, 1].set_ylabel("y (mm)")
-    fig2.colorbar(surf, ax=axes2[1, 1], pad=0.1, shrink=0.7, label="h (μm)")
-
-    for ax in axes2.ravel():
-        ax_deg = ax.secondary_xaxis("top", functions=(urad_to_deg, deg_to_urad))
-        ax_deg.set_xlabel("Tilt angle (deg)")
-    fig2.tight_layout()
-
     plt.show()
 
 
 if __name__ == "__main__":
-    tilt_sweep_example()
+    main()

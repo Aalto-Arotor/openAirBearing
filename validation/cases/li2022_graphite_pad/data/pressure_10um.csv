@@ -1,0 +1,17 @@
+# Film pressure along a radius of the undamaged pad at 10 um clearance, supply 4 bar.
+# Source: Li, Wang, Feng, Tribology International 175 (2022) 107791, Fig. 15(a),
+# p. 14 (experimental series). Read off the plot; reading uncertainty about
+# +-0.01 bar and +-0.1 mm. Absolute pressure (the profile ends at 1.0 bar at the
+# rim). The figure shows error bars of about +-0.3 bar at the centre falling to
+# +-0.05 bar near the rim.
+r_mm,p_bar
+0.03,2.829
+2.68,2.801
+5.30,2.752
+7.92,2.663
+10.48,2.543
+13.13,2.377
+15.73,2.146
+18.33,1.851
+20.93,1.477
+23.43,1.000

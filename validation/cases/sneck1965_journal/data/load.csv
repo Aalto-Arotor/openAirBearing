@@ -1,0 +1,59 @@
+# Load coefficient W/(ps L D) (ps absolute) against the resistance ratio
+# (l/R) sqrt(Lambda_app) at eccentricity ratios 0.2, 0.4 and 0.6, measured.
+# Source: Sneck, Elwell, ASLE Trans. 8 (1965) 339-345, Fig. 5 (ps/pa = 3)
+# and Fig. 6 (ps/pa = 6), p. 343; Figs. 7 and 8, p. 344, repeat the same
+# points. Digitised from the raster scan (rendered at 600 dpi), scaled by
+# the frame (0 to 2.0, 0 to 0.5): triangle centres (middle of the marker's
+# height) by template matching, one hidden by a line read by eye. Reading
+# error about 0.005 in each.
+# bearing: 0 = left, 1 = right, from Tables 1 and 2. In Fig. 5 the
+# resistance ratio of each point is that of a table row; the two at 0.98
+# both have Lambda_app = 1.06 and cannot be told apart (the upper is taken
+# as the left bearing). In Fig. 6 the four middle points lie off the
+# resistance ratios of the table rows, and the points are assigned to the
+# rows in the order of their resistance ratio. One of the eight points at
+# eps = 0.6 in Fig. 6 is missing or hidden.
+# ps_pa: supply over ambient pressure; eps; rr: resistance ratio; w: load
+# coefficient.
+ps_pa,eps,rr,w,bearing
+3,0.6,0.531,0.1672,1
+3,0.6,0.642,0.2038,0
+3,0.6,0.980,0.2575,0
+3,0.6,0.980,0.2459,1
+3,0.6,1.505,0.2396,0
+3,0.6,1.619,0.2226,1
+3,0.4,0.531,0.1100,1
+3,0.4,0.642,0.1341,0
+3,0.4,0.980,0.1726,0
+3,0.4,0.980,0.1636,1
+3,0.4,1.505,0.1609,0
+3,0.4,1.620,0.1520,1
+3,0.2,0.534,0.0581,1
+3,0.2,0.641,0.0688,0
+3,0.2,0.980,0.0854,0
+3,0.2,0.982,0.0769,1
+3,0.2,1.509,0.0823,0
+3,0.2,1.619,0.0778,1
+6,0.6,0.827,0.3546,1
+6,0.6,0.878,0.3582,0
+6,0.6,1.235,0.3788,1
+6,0.6,1.330,0.3573,0
+6,0.6,1.464,0.3479,0
+6,0.6,1.745,0.3519,1
+6,0.6,1.795,0.3394,0
+6,0.4,0.827,0.2247,1
+6,0.4,0.880,0.2256,0
+6,0.4,1.235,0.2489,1
+6,0.4,1.325,0.2372,0
+6,0.4,1.444,0.2453,1
+6,0.4,1.463,0.2354,0
+6,0.4,1.745,0.2345,1
+6,0.4,1.795,0.2238,0
+6,0.2,0.824,0.1082,1
+6,0.2,0.878,0.1127,0
+6,0.2,1.235,0.1243,1
+6,0.2,1.329,0.1181,0
+6,0.2,1.440,0.1198,1
+6,0.2,1.466,0.1145,0
+6,0.2,1.747,0.1145,1
+6,0.2,1.801,0.1118,0

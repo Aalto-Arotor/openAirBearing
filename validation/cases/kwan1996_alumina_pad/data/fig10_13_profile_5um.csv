@@ -1,0 +1,35 @@
+# Kwan, PhD thesis, Cranfield University, 1996, Fig. 10.13, p. 177: single-layer pad, pressure across the diameter at 2 bar gauge supply.
+# Series: bearing gap 5 um (filled diamonds).
+# Columns: radial position of the 0.4 mm pressure tapping in mm; film pressure in bar gauge.
+# Read off the plot: marker centres detected in a rendering of the scanned page.
+# Estimated reading uncertainty: about +-0.15 mm in position and +-0.01 bar in pressure.
+r_mm,p_bar
+-19.10,0.287
+-18.13,0.558
+-17.07,0.767
+-16.10,0.938
+-15.03,1.080
+-14.06,1.206
+-13.00,1.291
+-12.03,1.396
+-10.97,1.479
+-9.92,1.553
+-7.89,1.649
+-5.86,1.713
+-3.85,1.759
+-1.87,1.780
+0.09,1.780
+2.07,1.769
+4.06,1.746
+6.02,1.701
+7.95,1.619
+10.03,1.524
+10.99,1.458
+12.03,1.376
+12.99,1.287
+14.03,1.183
+14.95,1.062
+15.99,0.928
+16.90,0.761
+17.92,0.570
+18.86,0.316

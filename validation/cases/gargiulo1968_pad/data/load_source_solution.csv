@@ -1,0 +1,21 @@
+# The source's own numerical solution ("compressible solution", Ps/Pa = 3, supply area
+# 75 %, S^2 K = 0.04), which solves the flow in the porous pad in two dimensions.
+# Source: Gargiulo and Gilmour (1968), Fig. 9, p. 815, solid curve.
+# Read off the plot at chosen bearing numbers (curve traced in the scan); reading
+# uncertainty about 0.01. Bearing numbers where a marker or lettering covers the
+# curve were skipped. The value at 100 is where the curve crosses the 0.8 grid line.
+bearing_number,load
+0.5,0.097
+2,0.263
+3,0.329
+4,0.400
+5,0.420
+20,0.646
+30,0.698
+40,0.729
+50,0.751
+70,0.777
+100,0.800
+150,0.815
+200,0.824
+300,0.836

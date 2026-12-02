@@ -1,0 +1,20 @@
+# New Way 40 mm flat round porous pad: film pressure along the radius at a film thickness of 6 um,
+# supply 0.6 MPa gauge.
+# Source: M. Miettinen, V. Vainio, R. Theska, R. Viitala, On the static
+# performance of aerostatic elements, Precision Engineering 89 (2024) 1-10,
+# doi:10.1016/j.precisioneng.2024.05.017, Fig. 6. The authors' measured
+# data, not digitised.
+# x_mm: radial position from the centre in mm; p_mpa: film pressure in MPa
+# gauge.
+x_mm,p_mpa
+18.200,0.041
+17.920,0.075
+17.523,0.117
+17.027,0.160
+16.368,0.206
+15.493,0.253
+14.341,0.301
+12.830,0.348
+10.849,0.390
+8.252,0.425
+4.850,0.451

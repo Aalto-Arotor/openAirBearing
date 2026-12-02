@@ -1,0 +1,34 @@
+# Seal 1: chamber mass flow, nondimensional, positive toward larger radius against the feeding number beta, at supply
+# pressure ratio 6.92 and chamber pressure ratio 1. Fig. 10, p. 8.
+# Source: M. Miettinen, V. Vainio, R. Viitala, Tribology International 200
+# (2024) 110073, doi:10.1016/j.triboint.2024.110073.
+# Digitised: the figure is vector graphics in the PDF and the values are the
+# centres of the plotted markers taken from the drawing commands, scaled by
+# the axis ticks. Reading error about 0.1 % of the axis range.
+beta,mc
+0.4244,-6.8552
+0.6061,-6.7064
+0.8168,-6.5553
+1.0648,-6.3614
+1.3387,-6.2527
+1.6747,-6.0577
+2.0425,-5.9073
+2.4883,-5.7310
+2.9793,-5.5084
+3.5885,-5.3142
+4.2110,-5.1086
+5.0279,-4.8596
+5.9407,-4.6112
+7.0559,-4.3630
+8.3749,-4.0701
+9.9312,-3.8647
+11.7667,-3.6707
+14.2549,-3.4222
+17.4948,-3.2170
+21.4740,-2.9699
+27.0538,-2.6784
+34.2794,-2.4297
+43.9937,-2.1269
+58.9340,-1.8245
+81.3055,-1.6030
+119.6246,-1.4373

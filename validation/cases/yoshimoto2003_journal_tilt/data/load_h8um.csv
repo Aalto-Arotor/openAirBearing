@@ -1,0 +1,19 @@
+# Dimensionless load of the 8 mm graphite journal bearing under a central radial
+# load, mean clearance h0 = 8 um, supply 0.49 MPa.
+# Source: Yoshimoto, Tozuka, Dambara, Proc. IMechE Part J 217 (2003) 125-133,
+# Fig. 11, p. 131. Read off a 500 dpi render of the plot; the 8 um and 14 um
+# symbols overlap in pairs and were separated by eye. Reading uncertainty about
+# +-0.01 in eccentricity ratio and +-0.005 in W.
+# eps_s: shaft displacement over h0; w: load over (ps - pa) D L.
+eps_s,w
+0.087,0.041
+0.177,0.080
+0.306,0.120
+0.452,0.159
+0.553,0.199
+0.635,0.240
+0.718,0.279
+0.801,0.320
+0.863,0.360
+0.919,0.400
+0.961,0.440

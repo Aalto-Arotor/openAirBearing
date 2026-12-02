@@ -1,0 +1,28 @@
+# Flow coefficient M/Mmax with the shaft centred (flow with the shaft over
+# flow without it at the same pressures), measured clearance (bore radius
+# minus shaft radius), the apparent feeding parameter from Eq. 3 and the
+# hydraulic clearance the reference infers from it by Eqs. 2a and 2b.
+# Source: Sneck, Elwell, ASLE Trans. 8 (1965) 339-345, Tables 1 (left
+# bearing) and 2 (right bearing), p. 342. Tabulated, not digitised.
+# bearing: 0 = left, 1 = right; ps_pa: supply over ambient pressure;
+# ratio: M/Mmax at eps = 0; c_mil: measured clearance in mil (1e-3 in);
+# lambda_app; ch_mil: hydraulic clearance in mil.
+bearing,ps_pa,ratio,c_mil,lambda_app,ch_mil
+0,3,0.600,0.800,2.52,1.14
+0,6,0.526,0.800,3.57,1.02
+0,3,0.690,1.00,1.61,1.33
+0,6,0.625,1.00,2.15,1.16
+0,3,0.768,1.35,1.06,1.53
+0,6,0.708,1.35,1.47,1.37
+0,3,0.849,1.50,0.604,1.84
+0,6,0.806,1.50,0.834,1.66
+0,3,0.883,1.75,0.452,2.03
+1,3,0.570,0.700,2.89,1.03
+1,6,0.538,0.700,3.38,0.977
+1,3,0.720,1.05,1.38,1.32
+1,6,0.684,1.05,1.53,1.27
+1,3,0.770,1.25,1.06,1.44
+1,6,0.720,1.25,1.34,1.33
+1,3,0.853,1.45,0.588,1.75
+1,6,0.833,1.45,0.704,1.65
+1,3,0.917,1.60,0.310,2.16

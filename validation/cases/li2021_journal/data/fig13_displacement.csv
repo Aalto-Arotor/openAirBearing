@@ -1,0 +1,21 @@
+# Displacement of the bearing under a static load: measured (blue bars, with
+# the error bars the figure draws) and the reference's numerical solution
+# (red bars). Fig. 13, p. 71. Panel A: load 5, 10, 15 N at 3.7 bar, 31 µm,
+# 24 krpm. B: speed 0, 12, 24 krpm at 15 N, 3.7 bar, 31 µm. C: supply 3.7,
+# 4.5, 5.3 bar at 15 N, 31 µm, 24 krpm. D: clearance 16, 31 µm at 15 N,
+# 3.7 bar, 24 krpm.
+# Source: W. Li et al., Lubrication Science 33 (2021) 60-78, doi:10.1002/ls.1527.
+# Digitised: the figure is a raster image; bar tops and error-bar ends are
+# pixel rows scaled by the axis ticks (reading error about 0.02 µm).
+panel,x,measured_um,low_um,high_um,reference_solution_um
+A,5,1.34,1.08,1.62,1.80
+A,10,2.81,2.61,3.16,3.57
+A,15,4.60,4.34,5.06,5.31
+B,0,10.28,9.82,10.54,9.04
+B,12,8.41,8.10,8.71,7.48
+B,24,4.59,4.33,5.04,5.28
+C,3.7,4.60,4.34,5.06,5.29
+C,4.5,4.40,3.95,4.62,4.84
+C,5.3,3.95,3.71,4.20,4.29
+D,16,3.23,2.80,3.47,3.59
+D,31,4.61,4.35,5.07,5.31

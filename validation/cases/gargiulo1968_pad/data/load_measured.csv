@@ -1,0 +1,21 @@
+# Measured dimensionless load capacity of the 2.50 in graphite pad with a central
+# supply area of 75 % of the face, supply pressure ratio Ps/Pa = 3, nitrogen.
+# Source: E. P. Gargiulo, P. W. Gilmour, J. Lubrication Technology 90 (1968) 810-817,
+# Fig. 9, p. 815, points marked "experimental".
+# Read off the plot (raster scan, 5x rendering; marker centres located by ring
+# matching, axes from the grid lines with the skew of the scan removed). Reading
+# uncertainty about 3 % in the bearing number (logarithmic axis) and 0.005 in the load.
+# Dimensionless as published, no unit conversion:
+# bearing_number = 12 Ro^2 kz / (H c^3), load = W / (pi Ro^2 (Ps - Pa)).
+bearing_number,load
+0.209,0.064
+0.317,0.084
+0.804,0.154
+1.50,0.230
+2.33,0.318
+3.93,0.403
+6.89,0.476
+10.98,0.507
+23.7,0.572
+50.5,0.641
+209.7,0.724

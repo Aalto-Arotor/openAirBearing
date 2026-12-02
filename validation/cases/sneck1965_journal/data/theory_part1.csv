@@ -1,0 +1,56 @@
+# Load coefficient W/(ps L D) of the perturbation theory of Part I (Sneck
+# and Yen 1964) for l/R = 1.0 and sigma = 1.0 (Darcy flow), as drawn in
+# Sneck, Elwell, ASLE Trans. 8 (1965) 339-345, Fig. 5 (ps/pa = 3) and
+# Fig. 6 (ps/pa = 6), p. 343: the solid lines only, not the dash-dot parts
+# that the reference calls extrapolated theory.
+# Digitised from the raster scan (rendered at 600 dpi): centre of the dark
+# run of the solid line in the pixel column at each resistance ratio, where
+# it stands apart from the dashed experimental line. Reading error about
+# 0.003.
+# ps_pa; eps; rr: resistance ratio (l/R) sqrt(Lambda); w: load coefficient.
+ps_pa,eps,rr,w
+3,0.2,0.9,0.0856
+3,0.2,1.0,0.0914
+3,0.2,1.1,0.0959
+3,0.2,1.2,0.0986
+3,0.2,1.3,0.1004
+3,0.2,1.4,0.1004
+3,0.2,1.5,0.0995
+3,0.4,0.8,0.1714
+3,0.4,0.9,0.1844
+3,0.4,1.0,0.1942
+3,0.4,1.1,0.2005
+3,0.4,1.2,0.2023
+3,0.4,1.3,0.2027
+3,0.4,1.4,0.2023
+3,0.6,1.1,0.3114
+3,0.6,1.2,0.3114
+3,0.6,1.3,0.3078
+6,0.2,0.8,0.1017
+6,0.2,0.9,0.1089
+6,0.2,1.0,0.1134
+6,0.2,1.1,0.1165
+6,0.2,1.2,0.1165
+6,0.2,1.3,0.1169
+6,0.2,1.4,0.1151
+6,0.2,1.5,0.1129
+6,0.2,1.6,0.1098
+6,0.2,1.7,0.1053
+6,0.4,0.8,0.2092
+6,0.4,0.9,0.2236
+6,0.4,1.0,0.2325
+6,0.4,1.1,0.2379
+6,0.4,1.2,0.2397
+6,0.4,1.3,0.2401
+6,0.4,1.4,0.2392
+6,0.4,1.5,0.2361
+6,0.4,1.7,0.2276
+6,0.6,0.8,0.3383
+6,0.6,0.9,0.3575
+6,0.6,1.0,0.3678
+6,0.6,1.1,0.3714
+6,0.6,1.2,0.3705
+6,0.6,1.4,0.3616
+6,0.6,1.5,0.3553
+6,0.6,1.6,0.3481
+6,0.6,1.7,0.3396

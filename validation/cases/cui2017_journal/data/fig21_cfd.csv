@@ -1,0 +1,16 @@
+# Cui et al. 2017, Fig. 21, p. 259: the authors' CFD curves for
+# the 40 x 70 mm bearing, 10 µm film, 5 bar gauge: "Ideal" (no manufacturing
+# errors) and "Calculation results" (with the measured errors of spindle II).
+# READ OFF THE PLOT: vertices of the two polylines in the PDF drawing commands
+# (the curves are drawn through 11 computed points); +-0.3 N.
+ecc_ratio,load_ideal_n,load_with_errors_n
+0.050,13.19,12.34
+0.100,26.38,24.26
+0.150,39.57,36.17
+0.200,52.34,48.50
+0.250,65.53,60.42
+0.300,78.73,73.19
+0.350,91.92,85.96
+0.400,105.11,99.15
+0.450,118.72,112.34
+0.500,132.34,126.38

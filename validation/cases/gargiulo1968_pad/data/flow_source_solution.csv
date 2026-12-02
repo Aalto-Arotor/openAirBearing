@@ -1,0 +1,19 @@
+# The source's own numerical solution for the flow (see load_source_solution.csv).
+# Source: Gargiulo and Gilmour (1968), Fig. 10, p. 815, solid curve.
+# Read off the plot at chosen bearing numbers; reading uncertainty about 0.01.
+bearing_number,flow
+0.5,0.789
+1.5,0.706
+2,0.672
+3,0.618
+4,0.576
+5,0.540
+7,0.484
+15,0.358
+20,0.315
+30,0.260
+40,0.224
+70,0.163
+150,0.099
+200,0.081
+300,0.062

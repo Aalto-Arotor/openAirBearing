@@ -1,0 +1,20 @@
+# Flow of the unloaded bearing, shaft removed, against the supply pressure,
+# fed from its feed holes. Fig. A1, p. 77 (Appendix A).
+# Source: W. Li et al., Lubrication Science 33 (2021) 60-78, doi:10.1002/ls.1527.
+# Digitised: the figure is a raster image; the values are the centres of the
+# hollow square markers, scaled by the axis ticks (reading error about 0.01 bar
+# and 0.02 L/min). The point at 3.06 bar is crossed by the permeability curve
+# and was read by eye. The supply pressure axis starts at zero flow at 0 bar,
+# so it is gauge; the unit of the flow, L/min, is not referred to a state.
+ps_bar_gauge,flow_lpm
+0.318,0.209
+0.656,0.504
+1.075,0.909
+1.481,1.408
+1.846,1.999
+2.259,2.699
+2.711,3.704
+3.06,4.60
+3.476,5.908
+3.875,7.106
+4.277,8.500
