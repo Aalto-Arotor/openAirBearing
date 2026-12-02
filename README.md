@@ -74,9 +74,10 @@ Python against its study layer. See [docs/agents.md](docs/agents.md).
 
 ## Documentation
 
-The documentation is built from this repository: the API reference from the
-docstrings, the example gallery by running the scripts in `examples/`, and a
-page for every validation case in `validation/`.
+The documentation is at https://aalto-arotor.github.io/openAirBearing/. It
+is built from this repository: the API reference from the docstrings, the
+example gallery by running the scripts in `examples/`, and a page for every
+validation case in `validation/`. To build it locally:
 
     pip install --group docs -e ".[web,gas]"
     sphinx-build -b html docs docs/_build/html
