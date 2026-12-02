@@ -10,7 +10,7 @@ the dimensionless forms of published curves, each scheme by its name;
 ``python -m openairbearing.ui`` starts the web workbench on top of them.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 import time as _time
 
